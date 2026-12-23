@@ -67,6 +67,8 @@ Median 269 ms, slowest 524 ms, peak GPU memory 3.6 GB, on an otherwise idle RTX 
 
 Reproduce with `uv run calibrate.py`. This also rewrites `heads.json`.
 
+**Compared with a cloud chat model.** On the same samples, asking `subq-savant-1.4-free` at low effort to pick the lines scored 90% (function), 84% (one line) and 100% (log). It took a median of 3.4 s and up to 47.9 s, against omp's 5-second limit. `eval_chat.py` runs this comparison and sends the samples to OpenCode; its [saved answers](bench/results/savant-low.json) are included.
+
 ### omp with ranking on and off
 
 With ranking on, omp used **18% fewer tokens** and fixed the same bugs. This is a small test: 8 runs per side on 4 tasks.
@@ -119,6 +121,13 @@ Reproduce on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
 ```sh
 uv run bench/onoff.py prep path/to/RaceIQ path/to/workdir
 uv run bench/onoff.py run path/to/RaceIQ path/to/workdir
+```
+
+## Tests
+
+```sh
+uv run test_server.py   # server behaviour with a stand-in model, no GPU needed
+uv run smoke.py         # real model, needs the server running
 ```
 
 ## Limits

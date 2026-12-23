@@ -5,6 +5,7 @@ import * as path from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { orderedSettings } from "@oh-my-pi/pi-coding-agent/config/all-settings";
 import { lookup, register } from "@oh-my-pi/pi-coding-agent/config/registry";
+import { isSettingsInitialized } from "@oh-my-pi/pi-coding-agent/config/settings";
 
 const ORIGIN = "http://127.0.0.1:8791";
 const URL = `${ORIGIN}/v1/spotlight`;
@@ -156,6 +157,8 @@ async function apply(on: boolean, ctx: ExtensionContext): Promise<void> {
 }
 
 export default function localSpotlight(pi: ExtensionAPI): void {
+	// `omp plugin install` loads extensions to validate them, before any settings exist.
+	if (!isSettingsInitialized()) return;
 	const settings = pi.pi.settings;
 	const isOn = () => cfgEnabled.get(settings) === true;
 	let unlisten: (() => void) | undefined;
