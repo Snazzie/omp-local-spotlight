@@ -113,6 +113,7 @@ An earlier run is [kept but invalid](bench/results/2026-12-23-gpu-busy-invalid.j
 - **Scoring:** the tests from the original fix are added after the agent stops. They fail before the real fix and pass after it. A run that hits the 4-minute limit counts as unsolved.
 - **Pairs:** each task runs with ranking on and off at the same time, two pairs at once, for about 10 minutes in total.
 - **Model:** `subq-savant-1.4-free` at low effort, with the same prompt and tools on both sides and no personal rules or skills. The model is a cloud model; only the ranking is local.
+- **Other extensions:** the machine's installed omp extensions stayed on for both sides. One of them, TokenEconomizer, shortens some `bash` output before Spotlight sees it, so results may differ without it.
 - **Settings:** omp normally skips ranking on a random share of outputs. Both shares are set to 0.
 - **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or an "off" run calls the server.
 
