@@ -65,7 +65,7 @@ def scatter(name, title, note, points):
     (CHARTS / f"{name}.svg").write_text("\n".join([*out, "</svg>", ""]), encoding="utf-8", newline="\n")
 
 
-def change(runs, arm, field, base="none"):
+def change(runs, arm, field, base="no-spotlight"):
     """Change in the total against another setup, and its 95% range from resampling the runs of each bug."""
     groups = {}
     for row in runs:
@@ -78,7 +78,7 @@ def change(runs, arm, field, base="none"):
     return percent(groups), resampled[125], resampled[4875]
 
 
-def changes(name, title, note, rows, zero="no ranking"):
+def changes(name, title, note, rows):
     """rows: (label, (percent change, low, high), colour)"""
     height = 118 + 38 * len(rows)
     edge = 30 if min(low for _, (_, low, _), _ in rows) > -30 else 40
@@ -92,7 +92,7 @@ def changes(name, title, note, rows, zero="no ranking"):
     ]
     for percent in range(-edge, edge + 1, 10):
         out.append(f'<path d="M{x(percent)} 70V{height - 34}" stroke="#d1d9e0"/>')
-        out.append(f'<text x="{x(percent)}" y="{height - 13}" text-anchor="middle" fill="#59636e">{f"{percent:+d}%" if percent else zero}</text>')
+        out.append(f'<text x="{x(percent)}" y="{height - 13}" text-anchor="middle" fill="#59636e">{f"{percent:+d}%" if percent else "no Spotlight"}</text>')
     for i, (label, (value, low, high), fill) in enumerate(rows):
         y = 76 + 38 * i
         out.append(f'<text x="{LEFT - 15}" y="{y + 18}" text-anchor="end">{label}</text>')
@@ -127,15 +127,11 @@ def main():
     scatter("speed-saving", "Speed against text saved", "Tool output that can be cut while 90% of the relevant lines survive. Top left is best.", points)
 
     runs = load("omp-runs")
-    arms = {row["arm"] for row in runs} - {"none", "no-spotlight"}
-    for name, field, title in (("tokens", "tokens", "Change in total tokens"), ("calls", "model_calls", "Change in model calls")):
-        rows = sorted(((MODELS[key], change(runs, key, field), colour(key)) for key in arms), key=lambda row: row[1])
-        changes(name, f"{title} against no ranking", "omp totals over 20 runs each. Thin lines are the likely range. Left is better; every range includes zero.", rows)
-
     names = MODELS | {"none": "Trimming, no ranking"}
-    shades = {key: colour(key) for key in arms} | {"none": NO_MODEL}
-    rows = sorted(((names[key], change(runs, key, "tokens", "no-spotlight"), shade) for key, shade in shades.items()), key=lambda row: row[1])
-    changes("spotlight", "Change in total tokens against no Spotlight at all", "omp totals over 20 runs each. Thin lines are the likely range. Left is better.", rows, "no Spotlight")
+    arms = {row["arm"] for row in runs} - {"no-spotlight"}
+    for name, field, title in (("tokens", "tokens", "Change in total tokens"), ("calls", "model_calls", "Change in model calls")):
+        rows = sorted(((names[key], change(runs, key, field), NO_MODEL if key == "none" else colour(key)) for key in arms), key=lambda row: row[1])
+        changes(name, f"{title} against no Spotlight", "omp totals over 20 runs each. Thin lines are the likely range. Left is better.", rows)
 
 
 if __name__ == "__main__":

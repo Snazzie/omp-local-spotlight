@@ -7,8 +7,8 @@ omp can trim long tool output (files, logs, search results) down to the lines th
 ## Does it help?
 
 - **It finds the right lines.** Keeping only the top 25% of lines, the default model keeps 91% of the relevant text on average, against 37% for keyword search ([ranking tests](#ranking-quality)).
-- **Spotlight's trimming with this ranking used 25% fewer tokens than no Spotlight** in 20 omp runs per side, but one of the four bugs supplied all of that saving ([details](#omp-without-spotlight-at-all)).
-- **Ranking has not been shown to save tokens beyond trimming alone.** The difference was 9%, which is within the noise ([details](#omp-with-ranking-on-and-off)).
+- **Spotlight's trimming with this ranking used 25% fewer tokens than no Spotlight** in 20 omp runs per side, but one of the four bugs supplied all of that saving ([details](#tokens-and-model-calls-in-omp)).
+- **Ranking has not been shown to save tokens beyond trimming alone.** The difference was 9%, which is within the noise ([details](#tokens-and-model-calls-in-omp)).
 
 The main reason to use it is privacy: tool output is ranked without going to a cloud service.
 
@@ -82,7 +82,7 @@ Pick one under **Local Spotlight Ranking: Model** in `/settings` → **Tools**, 
 | Download | 3.3 GB | 1.7 GB |
 | GPU memory | 3.4 GB | 2.0 GB |
 
-Take Granite unless GPU memory is tight: it finds more of the relevant lines. That has not been shown to change how many tokens omp uses or how many bugs it fixes, see [the benchmarks](#omp-with-ranking-on-and-off). Changing the model restarts the server, and all sessions share the one chosen last.
+Take Granite unless GPU memory is tight: it finds more of the relevant lines. That has not been shown to change how many tokens omp uses or how many bugs it fixes, see [the benchmarks](#tokens-and-model-calls-in-omp). Changing the model restarts the server, and all sessions share the one chosen last.
 
 All sessions share one server. It starts when needed and exits after 30 minutes without a request.
 
@@ -164,48 +164,36 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 **Qwen3.5.** The times of both sizes are not their best, because the optional `flash-linear-attention` and `causal_conv1d` libraries were not installed. Only one in four of their layers has the full attention that ranking needs, which probably explains their lower scores.
 
-### omp with ranking on and off
+### Tokens and model calls in omp
 
-Does ranking make omp use fewer model calls or tokens? Spotlight trims tool output in every run here; "no ranking" means omp picks the lines by its own rules. Each row is 20 runs: 4 bugs, 5 times each. Nothing goes to Stencil Cloud.
+Does Spotlight make omp use fewer tokens or model calls? The baseline is Spotlight fully off: no trimming and no ranking. "Trimming, no ranking" means omp picks the lines by its own rules. The other rows trim with a model choosing the lines. Each row is 20 runs: 4 bugs, 5 times each. Nothing goes to Stencil Cloud.
 
-![Change in total tokens for each model against no ranking, with likely ranges](bench/charts/tokens.svg)
+![Change in total tokens for each setup against no Spotlight, with likely ranges](bench/charts/tokens.svg)
 
-![Change in model calls for each model against no ranking, with likely ranges](bench/charts/calls.svg)
+![Change in model calls for each setup against no Spotlight, with likely ranges](bench/charts/calls.svg)
 
-| | Model calls | Change | Likely range | Total tokens | Change | Likely range | Bugs fixed |
+| | Total tokens | Change | Likely range | Model calls | Change | Likely range | Bugs fixed |
 |---|---|---|---|---|---|---|---|
-| No ranking | 354 |  |  | 5.27 M |  |  | 20 of 20 |
-| Granite 4.0 1B (default) | 323 | −9% | −19% to +2% | 4.78 M | −9% | −22% to +6% | 20 of 20 |
-| Qwen3.5 0.8B (option) | 327 | −8% | −17% to +3% | 4.55 M | −14% | −26% to +1% | 19 of 20 |
-| Qwen2.5-Coder 0.5B | 340 | −4% | −16% to +10% | 5.11 M | −3% | −21% to +18% | 20 of 20 |
-| Qwen3 1.7B | 346 | −2% | −13% to +11% | 5.14 M | −3% | −19% to +17% | 20 of 20 |
-| Qwen3 0.6B | 356 | +1% | −11% to +14% | 5.14 M | −3% | −15% to +14% | 20 of 20 |
-| Qwen3.5 2B | 369 | +4% | −9% to +19% | 5.43 M | +3% | −13% to +23% | 20 of 20 |
+| No Spotlight | 6.40 M |  |  | 371 |  |  | 18 of 20 |
+| Qwen3.5 0.8B (option) | 4.55 M | −29% | −40% to −15% | 327 | −12% | −21% to +1% | 19 of 20 |
+| Granite 4.0 1B (default) | 4.78 M | −25% | −36% to −10% | 323 | −13% | −23% to 0% | 20 of 20 |
+| Qwen2.5-Coder 0.5B | 5.11 M | −20% | −35% to 0% | 340 | −8% | −20% to +7% | 20 of 20 |
+| Qwen3 0.6B | 5.14 M | −20% | −31% to −3% | 356 | −4% | −16% to +11% | 20 of 20 |
+| Qwen3 1.7B | 5.14 M | −20% | −33% to −1% | 346 | −7% | −18% to +8% | 20 of 20 |
+| Trimming, no ranking | 5.27 M | −18% | −30% to 0% | 354 | −5% | −16% to +11% | 20 of 20 |
+| Qwen3.5 2B | 5.43 M | −15% | −30% to +4% | 369 | −1% | −14% to +16% | 20 of 20 |
 
-- **Granite 4.0 1B and Qwen3.5 0.8B came closest to a real gain,** but both ranges still include zero.
-- **Better ranking did not mean fewer calls.** Qwen3.5 0.8B ranks worse than Qwen3 1.7B on the test samples, yet made fewer calls here.
-- **Granite is the default** because it has the highest score on the test samples, by a small margin, not because it saves tokens.
+Likely ranges are 95%, from resampling the runs of each bug.
 
-**This does not show a saving from ranking.** Every likely range includes zero (95%, from resampling the runs of each bug). The same bug and setup can take more than twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs without ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
-
-"No ranking" and Granite ran side by side; the other models ran afterwards, one at a time, so changes in the cloud model's behaviour over that time could also affect them. Two models from the table above were not run in omp. [Raw numbers](bench/results/omp-runs.json).
-
-### omp without Spotlight at all
-
-The section above keeps Spotlight's trimming on throughout. Here the baseline is Spotlight fully off: no trimming and no ranking, 20 runs on the same bugs.
-
-![Change in total tokens for each setup against no Spotlight at all, with likely ranges](bench/charts/spotlight.svg)
-
-| | Total tokens | Change | Likely range | Model calls | Bugs fixed |
-|---|---|---|---|---|---|
-| No Spotlight | 6.40 M |  |  | 371 | 18 of 20 |
-| Trimming, no ranking | 5.27 M | −18% | −30% to 0% | 354 | 20 of 20 |
-| Trimming and Granite 4.0 1B (default) | 4.78 M | −25% | −36% to −10% | 323 | 20 of 20 |
-| Trimming and Qwen3.5 0.8B (option) | 4.55 M | −29% | −40% to −14% | 327 | 19 of 20 |
-
-**Over all four bugs, trimming gives most of the saving.** It cut tokens by 18% without any ranking. What ranking adds on top is within the noise, as above.
+**Over all four bugs, trimming gives most of the saving.** It cut tokens by 18% without any ranking.
 
 **One bug supplies all of it.** Without Spotlight, four of the five lap glitch runs used 592 k to 733 k tokens, against 245 k to 343 k with trimming. Without that bug, trimming alone changes tokens by +13% (likely range −7% to +35%) and trimming with Granite by −3% (−17% to +14%). So Spotlight can prevent a very expensive run, but these tests do not show a saving on typical ones. The no-Spotlight runs were also made last, on their own, so changes in the cloud model's behaviour could affect them.
+
+**Ranking has not been shown to save tokens beyond trimming alone.** Against trimming without ranking, Granite 4.0 1B used 9% fewer tokens (likely range −21% to +5%) and Qwen3.5 0.8B 14% fewer (−26% to +1%). Every tested model's range includes zero, for tokens and for calls. Better ranking did not mean fewer calls either: Qwen3.5 0.8B ranks worse than Qwen3 1.7B on the test samples, yet made fewer.
+
+**Runs vary a lot.** The same bug and setup can take more than twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs with trimming and no ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
+
+"Trimming, no ranking" and Granite ran side by side; the other models ran afterwards, one at a time. Two models from the table above were not run in omp. [Raw numbers](bench/results/omp-runs.json).
 
 ### How the omp runs were made
 
