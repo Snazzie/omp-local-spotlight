@@ -1,0 +1,26 @@
+{
+ "model": "ayanami-kitasan/code-pruner",
+ "revision": "863cee3198c715c9df1faa422a3490e0832bb734",
+ "gpu": "NVIDIA GeForce RTX 3080 Ti",
+ "text_saved_at_90": 34.0,
+ "results": {
+  "code scores": {
+   "samples": 60,
+   "auc": 0.937,
+   "recall_at_25": 0.916
+  },
+  "line scores": {
+   "samples": 61,
+   "auc": 0.799,
+   "recall_at_25": 0.656
+  },
+  "log scores": {
+   "samples": 40,
+   "auc": 0.772,
+   "recall_at_25": 0.725
+  }
+ },
+ "median_ms": 172,
+ "max_ms": 9431,
+ "peak_gpu_gb": 5.32
+}

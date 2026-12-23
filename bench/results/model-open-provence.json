@@ -1,0 +1,26 @@
+{
+ "model": "hotchpotch/open-provence-reranker-xsmall-v1",
+ "revision": "d0b611b4d8bb3827c3bca75e0f65c64049011aaf",
+ "gpu": "NVIDIA GeForce RTX 3080 Ti",
+ "text_saved_at_90": 28.5,
+ "results": {
+  "code scores": {
+   "samples": 60,
+   "auc": 0.891,
+   "recall_at_25": 0.827
+  },
+  "line scores": {
+   "samples": 61,
+   "auc": 0.827,
+   "recall_at_25": 0.738
+  },
+  "log scores": {
+   "samples": 40,
+   "auc": 0.577,
+   "recall_at_25": 0.431
+  }
+ },
+ "median_ms": 38,
+ "max_ms": 359,
+ "peak_gpu_gb": 2.44
+}

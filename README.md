@@ -161,12 +161,34 @@ The time is for ranking only, not a whole omp task. The last chart shows how muc
 | [Qwen3.5 0.8B (option)](bench/results/model-3.5-0.8B.json) | 68% | 79% | 100% | 243 ms | 2.0 GB | Free |
 | [Qwen2.5-Coder 0.5B](bench/results/model-coder-0.5B.json) | 62% | 85% | 100% | 129 ms | 1.1 GB | Free |
 | [Granite 4.0 350M](bench/results/model-granite-350M.json) | 71% | 75% | 91% | 113 ms | 0.9 GB | Free |
+| [SWE-Pruner](bench/results/model-swe-pruner.json) | 92% | 66% | 73% | 172 ms | 5.3 GB | Free |
+| [jina-reranker-v3](bench/results/model-jina-v3.json) | 61% | 75% | 79% | 337 ms | 1.5 GB | Free |
+| [OpenProvence xsmall](bench/results/model-open-provence.json) | 83% | 74% | 43% | 38 ms | 2.4 GB | Free |
 
 Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps more of the functions (29 samples better, 13 worse, 18 the same), ties on single lines and takes about a third longer. Overall the two are close.
 
-"Start and end" is a simple cut, not omp's own rules. Timings come from more than one session on the same GPU. Redraw the charts with `uv run bench/charts.py`. The log test is too easy to separate the better models. Heads were chosen the same way for each model. Reproduce with, for example, `uv run calibrate.py 1.7B`.
+"Start and end" is a simple cut, not omp's own rules. Timings come from more than one session on the same GPU. Redraw the charts with `uv run bench/charts.py`. The log test is too easy to separate the better models. Heads were chosen the same way for each Granite and Qwen model. Reproduce with, for example, `uv run calibrate.py 1.7B`.
 
 **Qwen3.5.** The times of both sizes are not their best, because the optional `flash-linear-attention` and `causal_conv1d` libraries were not installed. Only one in four of their layers has the full attention that ranking needs, which probably explains their lower scores.
+
+### Compared with other local rerankers
+
+[SWE-Pruner](https://huggingface.co/ayanami-kitasan/code-pruner), [OpenProvence xsmall](https://huggingface.co/hotchpotch/open-provence-reranker-xsmall-v1) and [jina-reranker-v3](https://huggingface.co/jinaai/jina-reranker-v3) are published models made for ranking or trimming text. They ran on the same 161 samples, in the ranking test only, not in omp:
+
+| | Granite 4.0 1B (default) | SWE-Pruner | jina-reranker-v3 | OpenProvence xsmall |
+|---|---|---|---|---|
+| Relevant text kept in the top 25% of lines | **91%** | 77% | 72% | 67% |
+| Text that can be cut while 90% of the relevant lines survive | **73%** | 34% | 39% | 28.5% |
+| Median time | 268 ms | 172 ms | 337 ms | **38 ms** |
+| Slowest | 475 ms | 9,431 ms | 509 ms | **359 ms** |
+| Peak GPU memory | 3.4 GB | 5.3 GB | **1.5 GB** | 2.4 GB |
+| Licence | Apache 2.0 | MIT | CC BY-NC 4.0 (no commercial use) | MIT |
+
+Granite did best overall, but SWE-Pruner, which is made for code, found more of the functions (92% against 81%). It was much weaker on single lines and logs.
+
+The comparison favours Granite. Its attention heads were chosen on the same three kinds of sample, from different files, while these three were used as published. Each got the same question as Granite. SWE-Pruner ran without its padding to 8,192 tokens, which the model masks out anyway. jina-reranker-v3 got one line per document, 64 at a time. OpenProvence got one line per sentence. SWE-Pruner's slowest time came when the GPU, shared with other programs, had run out of free memory.
+
+They need their own packages, so reproduce with `uv run --script eval_rerankers.py swe-pruner`, `jina-v3` or `open-provence`. This keeps them out of the plugin's environment. It runs the models' own code, fixed to the versions that were reviewed.
 
 ### Compared with Jev
 
@@ -189,7 +211,7 @@ The difference is in finding functions (95% against 81%). Jev's times include th
 |---|---|---|---|---|
 | Jev 1.14, OpenCode Go allowance used | $0.39 | $0.11 | $2.45 | $1.58 |
 | Jev 1.14, list price | $0.07 | $0.02 | $0.41 | $0.26 |
-| Granite 4.0 1B and every other local model | Free | Free | Free | Free |
+| Granite 4.0 1B, the other Granite and Qwen models, SWE-Pruner, OpenProvence and jina-reranker-v3 | Free | Free | Free | Free |
 
 The list price is $0.042 per million input tokens, and the test used 1.56 million. OpenCode Go took six times the list price from the allowance. Tokens were not saved for the omp runs, so their list price is the recorded allowance divided by six. The omp totals include three warm-up requests; the cost per 1,000 does not.
 
@@ -227,7 +249,7 @@ Likely ranges are 95%, from resampling the runs of each bug.
 
 **Runs vary a lot.** The same bug and setup can take more than twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs with trimming and no ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
 
-"Trimming, no ranking" and Granite ran side by side; the other models ran afterwards, one at a time. Two models from the table above were not run in omp. [Raw numbers](bench/results/omp-runs.json).
+"Trimming, no ranking" and Granite ran side by side; the other models ran afterwards, one at a time. The other five local models in the [table of all models](#all-models-tested) were not run in omp. [Raw numbers](bench/results/omp-runs.json).
 
 ### How the omp runs were made
 

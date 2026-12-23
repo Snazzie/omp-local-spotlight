@@ -36,6 +36,12 @@
 <text x="238.8" y="300.25" text-anchor="end">Granite 4.0 350M</text>
 <circle cx="679.6" cy="139.45000000000005" r="7" fill="#bc4c00"/>
 <text x="667.6" y="144.45000000000005" text-anchor="end">Jev 1.14 (paid cloud)</text>
+<circle cx="345.2" cy="350.6" r="7" fill="#4c8dd6"/>
+<text x="357.2" y="355.6" text-anchor="start">SWE-Pruner</text>
+<circle cx="609.2" cy="330.1" r="7" fill="#4c8dd6"/>
+<text x="621.2" y="335.1" text-anchor="start">jina-reranker-v3</text>
+<circle cx="130.8" cy="373.15" r="7" fill="#4c8dd6"/>
+<text x="142.8" y="378.15" text-anchor="start">OpenProvence xsmall</text>
 <circle cx="70.0" cy="490.0" r="7" fill="#8c959f"/>
 <text x="82.0" y="495.0" text-anchor="start">No Spotlight</text>
 </svg>

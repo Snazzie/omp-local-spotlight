@@ -21,7 +21,11 @@ MODELS = {
     "coder-0.5B": "Qwen2.5-Coder 0.5B",
     "granite-350M": "Granite 4.0 350M",
     "jev-1.14": "Jev 1.14 (paid cloud)",
+    "swe-pruner": "SWE-Pruner",
+    "jina-v3": "jina-reranker-v3",
+    "open-provence": "OpenProvence xsmall",
 }
+RERANKERS = ("jev-1.14", "swe-pruner", "jina-v3", "open-provence")
 USED, OTHER, NO_MODEL, CLOUD = "#1a7f37", "#4c8dd6", "#8c959f", "#bc4c00"
 LEFT, BAR_SPACE, ROW = 210, 460, 32
 
@@ -116,7 +120,7 @@ def main():
     facts = {key: load(f"model-{key}") for key in MODELS}
     colour = lambda key: USED if key == "granite-1B" else CLOUD if key == "jev-1.14" else OTHER
 
-    quality = [(MODELS[key], kept(facts[key], "scores" if key == "jev-1.14" else "attention"), colour(key)) for key in MODELS]
+    quality = [(MODELS[key], kept(facts[key], "scores" if key in RERANKERS else "attention"), colour(key)) for key in MODELS]
     quality += [("Keyword search", kept(facts["1.7B"], "bm25"), NO_MODEL), ("Start and end", kept(facts["1.7B"], "head+tail"), NO_MODEL)]
     quality = sorted(((label, 100 - value, c) for label, value, c in quality), key=lambda row: row[1])
     bars("quality-vs-no-spotlight", "Relevant text lost against no Spotlight", "No Spotlight loses 0% but cuts nothing. Each row cuts 75% of the lines. Shorter is better.", [(label, value, f"{value:.0f}%", c) for label, value, c in quality], 100)

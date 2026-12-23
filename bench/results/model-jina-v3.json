@@ -1,0 +1,26 @@
+{
+ "model": "jinaai/jina-reranker-v3",
+ "revision": "d7d7e73b6ea138ced340b83865931b5dfb6c97aa",
+ "gpu": "NVIDIA GeForce RTX 3080 Ti",
+ "text_saved_at_90": 39.0,
+ "results": {
+  "code scores": {
+   "samples": 60,
+   "auc": 0.776,
+   "recall_at_25": 0.611
+  },
+  "line scores": {
+   "samples": 61,
+   "auc": 0.836,
+   "recall_at_25": 0.754
+  },
+  "log scores": {
+   "samples": 40,
+   "auc": 0.856,
+   "recall_at_25": 0.794
+  }
+ },
+ "median_ms": 337,
+ "max_ms": 509,
+ "peak_gpu_gb": 1.54
+}
