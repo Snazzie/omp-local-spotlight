@@ -173,7 +173,7 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 ### Compared with other local rerankers
 
-[SWE-Pruner](https://huggingface.co/ayanami-kitasan/code-pruner), [OpenProvence xsmall](https://huggingface.co/hotchpotch/open-provence-reranker-xsmall-v1) and [jina-reranker-v3](https://huggingface.co/jinaai/jina-reranker-v3) are published models made for ranking or trimming text. They ran on the same 161 samples, in the ranking test only, not in omp:
+[SWE-Pruner](https://huggingface.co/ayanami-kitasan/code-pruner), [OpenProvence xsmall](https://huggingface.co/hotchpotch/open-provence-reranker-xsmall-v1) and [jina-reranker-v3](https://huggingface.co/jinaai/jina-reranker-v3) are published models made for ranking or trimming text. Inside omp, [none of them did better than Granite](#tokens-and-model-calls-in-omp). In the ranking test, on the same 161 samples:
 
 | | Granite 4.0 1B (default) | SWE-Pruner | jina-reranker-v3 | OpenProvence xsmall |
 |---|---|---|---|---|
@@ -234,8 +234,10 @@ Does Spotlight make omp use fewer tokens or model calls? The baseline is Spotlig
 | Qwen2.5-Coder 0.5B | 5.11 M | −20% | −35% to 0% | 340 | −8% | −20% to +7% | 20 of 20 |
 | Qwen3 0.6B | 5.14 M | −20% | −31% to −3% | 356 | −4% | −16% to +11% | 20 of 20 |
 | Qwen3 1.7B | 5.14 M | −20% | −33% to −1% | 346 | −7% | −18% to +8% | 20 of 20 |
+| jina-reranker-v3 | 5.17 M | −19% | −29% to −5% | 348 | −6% | −16% to +7% | 20 of 20 |
 | Trimming, no ranking | 5.27 M | −18% | −30% to 0% | 354 | −5% | −16% to +11% | 20 of 20 |
 | Qwen3.5 2B | 5.43 M | −15% | −30% to +4% | 369 | −1% | −14% to +16% | 20 of 20 |
+| SWE-Pruner | 6.02 M | −6% | −21% to +14% | 382 | +3% | −10% to +19% | 20 of 20 |
 
 Likely ranges are 95%, from resampling the runs of each bug.
 
@@ -245,11 +247,15 @@ Likely ranges are 95%, from resampling the runs of each bug.
 
 **Local ranking has not been shown to save tokens beyond trimming alone.** Against trimming without ranking, Granite 4.0 1B used 9% fewer tokens (likely range −21% to +5%) and Qwen3.5 0.8B 14% fewer (−26% to +1%). Every local model's range includes zero, for tokens and for calls. Better ranking did not mean fewer calls either: Qwen3.5 0.8B ranks worse than Qwen3 1.7B on the test samples, yet made fewer.
 
-**Jev is the only ranker with a clear saving over trimming alone.** It used 16% fewer tokens (likely range −28% to −2%), and 18% fewer without the lap glitch bug (−30% to −3%). Its 10% fewer calls are within the noise (−19% to +1%). Against Granite, its 7.5% fewer tokens are too (−20% to +7%), so these runs do not show that Jev beats Granite in omp. With seven rankers tested, one clear result could also be luck. One of its 66 rankings took 7.5 seconds, past omp's 5-second limit, and that output was trimmed without ranking.
+**The published rerankers did not help.** Against trimming alone, SWE-Pruner used 14% more tokens (likely range −3% to +34%) and jina-reranker-v3 2% fewer (−13% to +12%). Against Granite, SWE-Pruner used 26% more (+8% to +46%) and jina-reranker-v3 8% more (−3% to +21%).
+
+**OpenProvence is incomplete.** OpenCode retired the coding model during its runs, which spoiled 6 of the 20. The 14 good runs fixed every bug, with 9% more tokens per bug than trimming alone (−12% to +33%). It is not in the table or charts. [Its good runs](bench/results/omp-runs-open-provence-incomplete.json) are saved.
+
+**Jev is the only ranker with a clear saving over trimming alone.** It used 16% fewer tokens (likely range −28% to −2%), and 18% fewer without the lap glitch bug (−30% to −3%). Its 10% fewer calls are within the noise (−19% to +1%). Against Granite, its 7.5% fewer tokens are too (−20% to +7%), so these runs do not show that Jev beats Granite in omp. With nine rankers tested, one clear result could also be luck. One of its 66 rankings took 7.5 seconds, past omp's 5-second limit, and that output was trimmed without ranking.
 
 **Runs vary a lot.** The same bug and setup can take more than twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs with trimming and no ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
 
-"Trimming, no ranking" and Granite ran side by side; the other models ran afterwards, one at a time. The other five local models in the [table of all models](#all-models-tested) were not run in omp. [Raw numbers](bench/results/omp-runs.json).
+"Trimming, no ranking" and Granite ran side by side; the other models ran afterwards, one at a time. Qwen2.5-Coder 1.5B and Granite 4.0 350M were not run in omp. [Raw numbers](bench/results/omp-runs.json).
 
 ### How the omp runs were made
 
@@ -257,11 +263,12 @@ Likely ranges are 95%, from resampling the runs of each bug.
 - **Scoring:** the tests from the original fix are added after the agent stops. They fail before the real fix and pass after it. "Bugs fixed" counts runs whose fix passes, even when omp was stopped at the 4-minute limit (10 runs were, 9 of them already fixed).
 - **Load:** four omp runs at a time.
 - **Model:** `subq-savant-1.4-free` at low effort, with the same prompt and tools on both sides and no personal rules or skills. The model is a cloud model; only the ranking is local, except in the Jev row.
+- **The model is gone:** OpenCode retired it on 23 December 2026, so these runs cannot be repeated exactly. Use `--model` to pick another, and compare only runs made with the same one.
 - **Other extensions:** none.
 - **Settings:** omp normally skips ranking on a random share of outputs. Both shares are set to 0.
 - **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or a "no ranking" run (called "off" in the script) gets one.
 
-The script covers the no-ranking and Granite rows. The Jev row used a small adapter in front of the same script, which is not included; its [ranking times and costs](bench/results/jev-1.14-omp-rankings.json) are. Reproduce them on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
+The script covers the no-ranking and Granite rows. Jev and the published rerankers used small adapters in front of the same script, which are not included. The rerankers got only the goal, not the task and earlier commands that Granite and Jev also get. For Jev, the [ranking times and costs](bench/results/jev-1.14-omp-rankings.json) are saved. Run the script on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
 
 ```sh
 uv run bench/onoff.py prep path/to/RaceIQ path/to/workdir --reps 5
