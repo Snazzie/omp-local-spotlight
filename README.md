@@ -8,8 +8,8 @@ omp can trim long tool output (files, logs, search results) down to the lines th
 
 - **Ranking stays on your machine.** Tool output, your task and the command are sent only to `127.0.0.1`, and from there to another machine only if you set one.
 - **No cloud fallback.** While local ranking is on and the local server is down, busy or slow, omp uses its own rules without ranking.
-- **Off means Stencil.** Turning local ranking off returns omp to Stencil's cloud if omp's own **Spotlight Experiment** setting is on. The footer always shows which one is in use: `spotlight-ranking: local`, `stencil` or `off`.
-- **Switching between them needs an omp restart.** omp fixes the ranking address when a session starts, so after a switch the open session ranks nothing.
+- **Off can mean Stencil.** Turning local ranking off returns omp to Stencil's cloud if omp's own **Spotlight Experiment** setting is on. The footer always shows which one is in use: `spotlight-ranking: local`, `stencil` or `off`.
+- **Switching between local and Stencil needs an omp restart.** Changing the local model does not. omp fixes the ranking address when a session starts, so after a switch the open session ranks nothing.
 - **Nothing is logged except sizes.** The server log holds line counts, token counts and timings, not content.
 
 What this does not cover:
@@ -19,8 +19,8 @@ What this does not cover:
 
 ## Requirements
 
-- An NVIDIA GPU with about 4 GB of free memory, or an Apple Silicon Mac with macOS 14 or later (experimental, see [Limits](#limits)). Intel Macs are not supported
-- [uv](https://docs.astral.sh/uv/) and about 6 GB of downloads. The plugin fetches the packages and the model (3.3 GB for the default) on first start and shows the model download as a percentage in the omp status bar
+- An NVIDIA GPU with about 4 GB of free memory (about 2.5 GB with the smaller [model](#choose-the-model)), or an Apple Silicon Mac with macOS 14 or later (experimental, see [Limits](#limits)). Intel Macs are not supported
+- [uv](https://docs.astral.sh/uv/) and about 6 GB of downloads, or 4.5 GB with the smaller model. The plugin fetches the packages and the model on first start and shows the model download as a percentage in the omp status bar
 - omp with a Stencil credential: omp refuses to rank without one, even for a local server
 
 Developed and tested only on Windows 11 with an RTX 3080 Ti and omp 19.8.11.
@@ -35,12 +35,12 @@ Paste this into omp:
 Install the omp plugin from https://github.com/Snazzie/omp-local-spotlight-ranking for me.
 
 1. Read the Requirements and Privacy sections of its README.
-2. Check that this computer has an NVIDIA GPU with about 4 GB of free memory (nvidia-smi) or is an Apple Silicon Mac, and that it has about 10 GB of free disk space and uv. If the GPU or disk space is missing, stop and tell me. If uv is missing, ask me before installing it from https://docs.astral.sh/uv/.
+2. Check that this computer has an NVIDIA GPU with about 4 GB of free memory (nvidia-smi) or is an Apple Silicon Mac, and that it has about 10 GB of free disk space and uv. If the GPU or disk space is missing, stop and tell me. With 2.5 to 4 GB of free GPU memory, continue and tell me to choose the smaller model. If uv is missing, ask me before installing it from https://docs.astral.sh/uv/.
 3. Run: omp plugin install github:Snazzie/omp-local-spotlight-ranking
 4. Run: omp plugin doctor, and report any error for this plugin.
 
 Do not turn the plugin on or change my other omp settings. When you are done, tell me to:
-- restart omp and run /local-spotlight-ranking on, which downloads about 6 GB the first time
+- restart omp, run /local-spotlight-ranking qwen3.5-0.8b first if I need the smaller model, then /local-spotlight-ranking on, which downloads up to 6 GB the first time
 - wait until the footer shows "spotlight-ranking: local", and restart omp once more if it says "from next session"
 - check that I am signed in to Stencil in omp, because omp does not rank without it
 ```
@@ -51,7 +51,7 @@ Do not turn the plugin on or change my other omp settings. When you are done, te
 omp plugin install github:Snazzie/omp-local-spotlight-ranking
 ```
 
-**Updating from v0.3.2 or earlier:** the setting is now `local-spotlight-ranking.enabled`, so turn it on again. Until you do, omp ranks with Stencil Cloud if Spotlight Experiment is on. The new model is another 3.3 GB download.
+**Updating from v0.3.2 or earlier:** the setting is now `local-spotlight-ranking.enabled`, so turn it on again. Until you do, omp ranks with Stencil Cloud if Spotlight Experiment is on. The default model has also changed, which is another 3.3 GB download.
 
 Start a new omp session, then turn on **Local Spotlight Ranking** at the top of `/settings` → **Tools**, or run:
 
@@ -74,7 +74,7 @@ Pick one under **Local Spotlight Ranking: Model** in `/settings` → **Tools**, 
 | Download | 3.3 GB | 1.7 GB |
 | GPU memory | 3.4 GB | 2.0 GB |
 
-Take Granite unless GPU memory is tight. In omp the two could not be told apart: see [the benchmarks](#omp-with-ranking-on-and-off). Changing the model restarts the server, and all sessions share the one chosen last.
+Take Granite unless GPU memory is tight: it finds more of the relevant lines. That has not been shown to change how many tokens omp uses or how many bugs it fixes, see [the benchmarks](#omp-with-ranking-on-and-off). Changing the model restarts the server, and all sessions share the one chosen last.
 
 All sessions share one server. It starts when needed and exits after 30 minutes without a request.
 
@@ -111,11 +111,11 @@ The server reads the output with the first 33 of 40 layers of Granite 4.0 1B (or
 
 ### Ranking quality
 
-How much of the relevant text survives when only the top 25% of lines are kept, on 161 held-out samples:
+How much of the relevant text survives when only the top 25% of lines are kept, on 161 held-out samples, with the default model:
 
 | Method | Find a function | Find one line | Find the error in a log |
 |---|---|---|---|
-| **Local ranking** | **81%** | **93%** | **100%** |
+| **Local ranking (Granite 4.0 1B)** | **81%** | **93%** | **100%** |
 | Keyword search (BM25) | 45% | 53% | 13% |
 | Keep start and end | 15% | 23% | 10% |
 
@@ -127,7 +127,9 @@ Reproduce with `uv run calibrate.py`. This also rewrites `heads-granite-4.0-1b.j
 
 **Compared with a cloud chat model.** On the same samples, asking `subq-savant-1.4-free` at low effort to pick the lines scored 90% (function), 84% (one line) and 100% (log). It took a median of 3.4 s and up to 47.9 s, against omp's 5-second limit. `eval_chat.py` runs this comparison and sends the samples to OpenCode; its [saved answers](bench/results/savant-low.json) are included.
 
-### Other models
+### All models tested
+
+The plugin offers two of these: Granite 4.0 1B (the default) and Qwen3.5 0.8B. The rest were only tested.
 
 ![Relevant text kept by each model when only the top 25% of lines are kept](bench/charts/quality.svg)
 
@@ -139,12 +141,12 @@ The last chart shows how much tool output each model could cut on the test sampl
 
 | Model | Find a function | Find one line | Find the error in a log | Median time | Peak GPU memory |
 |---|---|---|---|---|---|
-| [Granite 4.0 1B (used)](bench/results/model-granite-1B.json) | 81% | 93% | 100% | 268 ms | 3.4 GB |
+| [Granite 4.0 1B (default)](bench/results/model-granite-1B.json) | 81% | 93% | 100% | 268 ms | 3.4 GB |
 | [Qwen3 1.7B](bench/results/model-1.7B.json) | 75% | 95% | 100% | 196 ms | 3.6 GB |
 | [Qwen3 0.6B](bench/results/model-0.6B.json) | 76% | 90% | 100% | 153 ms | 1.7 GB |
 | [Qwen3.5 2B](bench/results/model-3.5-2B.json) | 79% | 82% | 100% | 275 ms | 3.7 GB |
 | [Qwen2.5-Coder 1.5B](bench/results/model-coder-1.5B.json) | 76% | 84% | 95% | 235 ms | 3.1 GB |
-| [Qwen3.5 0.8B](bench/results/model-3.5-0.8B.json) | 68% | 79% | 100% | 243 ms | 2.0 GB |
+| [Qwen3.5 0.8B (option)](bench/results/model-3.5-0.8B.json) | 68% | 79% | 100% | 243 ms | 2.0 GB |
 | [Qwen2.5-Coder 0.5B](bench/results/model-coder-0.5B.json) | 62% | 85% | 100% | 129 ms | 1.1 GB |
 | [Granite 4.0 350M](bench/results/model-granite-350M.json) | 71% | 75% | 91% | 113 ms | 0.9 GB |
 
@@ -152,7 +154,7 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 "Start and end" is a simple cut, not omp's own rules. Timings come from more than one session on the same GPU. Redraw the charts with `uv run bench/charts.py`. The log test is too easy to separate the better models. Heads were chosen the same way for each model. Reproduce with, for example, `uv run calibrate.py 1.7B`.
 
-**Qwen3.5.** Its times are not its best, because the optional `flash-linear-attention` and `causal_conv1d` libraries were not installed. Only one in four of its layers has the full attention that ranking needs, which probably explains its lower scores.
+**Qwen3.5.** The times of both sizes are not their best, because the optional `flash-linear-attention` and `causal_conv1d` libraries were not installed. Only one in four of their layers has the full attention that ranking needs, which probably explains their lower scores.
 
 ### omp with ranking on and off
 
@@ -167,8 +169,8 @@ Does ranking make omp use fewer model calls or tokens? Spotlight trims tool outp
 | | Model calls | Change | Likely range | Total tokens | Change | Likely range | Bugs fixed |
 |---|---|---|---|---|---|---|---|
 | No ranking | 354 |  |  | 5.27 M |  |  | 20 of 20 |
-| Granite 4.0 1B (used) | 323 | −9% | −19% to +2% | 4.78 M | −9% | −22% to +6% | 20 of 20 |
-| Qwen3.5 0.8B | 327 | −8% | −17% to +3% | 4.55 M | −14% | −26% to +1% | 19 of 20 |
+| Granite 4.0 1B (default) | 323 | −9% | −19% to +2% | 4.78 M | −9% | −22% to +6% | 20 of 20 |
+| Qwen3.5 0.8B (option) | 327 | −8% | −17% to +3% | 4.55 M | −14% | −26% to +1% | 19 of 20 |
 | Qwen2.5-Coder 0.5B | 340 | −4% | −16% to +10% | 5.11 M | −3% | −21% to +18% | 20 of 20 |
 | Qwen3 1.7B | 346 | −2% | −13% to +11% | 5.14 M | −3% | −19% to +17% | 20 of 20 |
 | Qwen3 0.6B | 356 | +1% | −11% to +14% | 5.14 M | −3% | −15% to +14% | 20 of 20 |
@@ -176,9 +178,9 @@ Does ranking make omp use fewer model calls or tokens? Spotlight trims tool outp
 
 - **Granite 4.0 1B and Qwen3.5 0.8B came closest to a real gain,** but both ranges still include zero.
 - **Better ranking did not mean fewer calls.** Qwen3.5 0.8B ranks worse than Qwen3 1.7B on the test samples, yet made fewer calls here.
-- **The plugin uses Granite** because it ranks best on the test samples and did at least as well as most models here, not because it saves tokens.
+- **Granite is the default** because it has the highest score on the test samples, by a small margin, not because it saves tokens.
 
-**This does not show a saving.** Every likely range includes zero (95%, from resampling the runs of each bug). The same bug and setup can take twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs without ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
+**This does not show a saving.** Every likely range includes zero (95%, from resampling the runs of each bug). The same bug and setup can take more than twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs without ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
 
 "No ranking" and Granite ran side by side; the other models ran afterwards, one at a time, so changes in the cloud model's behaviour over that time could also affect them. Two models from the table above were not run in omp. [Raw numbers](bench/results/omp-runs.json).
 
@@ -190,7 +192,7 @@ Does ranking make omp use fewer model calls or tokens? Spotlight trims tool outp
 - **Model:** `subq-savant-1.4-free` at low effort, with the same prompt and tools on both sides and no personal rules or skills. The model is a cloud model; only the ranking is local.
 - **Other extensions:** none.
 - **Settings:** omp normally skips ranking on a random share of outputs. Both shares are set to 0.
-- **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or an "off" run gets a ranking.
+- **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or a "no ranking" run (called "off" in the script) gets one.
 
 Reproduce the no-ranking and Granite rows on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
 
@@ -211,8 +213,8 @@ uv run smoke.py         # real model, needs the server running
 - **Sharing the GPU makes ranking slow.** A game or another model can push it past omp's 5-second limit, and omp then trims without ranking. The server also slows the other program, so while gaming use a [preferred server](#use-a-faster-machine-on-your-network) or turn it off, which switches to Stencil if Spotlight Experiment is on.
 - **Macs are experimental.** The server and ranking ran on a small Apple Silicon test machine from GitHub, but about 3,000 tokens took 7.3 seconds there with the earlier Qwen3 1.7B, which is past the same limit. Granite has not been measured on a Mac and is slower than that model on an NVIDIA GPU. Faster Macs have not been measured, and the plugin has not been tried inside omp on a Mac. If yours is too slow, use a [preferred server](#use-a-faster-machine-on-your-network) with an NVIDIA GPU.
 - **Very long outputs** are right at that limit: 3,000 log lines took 4.8 seconds with Granite and 5.1 with Qwen3.5 0.8B.
-- **Ranking can miss.** In the function test it dropped about a fifth of the relevant lines.
-- **The settings row uses an omp internal**, so an omp update could hide it or stop the plugin from loading.
+- **Ranking can miss.** In the function test Granite dropped about a fifth of the relevant lines and Qwen3.5 0.8B about a third.
+- **The settings rows use an omp internal**, so an omp update could hide them or stop the plugin from loading.
 
 ## Licence
 

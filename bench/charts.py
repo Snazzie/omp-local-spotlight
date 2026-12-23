@@ -12,12 +12,12 @@ HERE = pathlib.Path(__file__).parent
 RESULTS = HERE / "results"
 CHARTS = HERE / "charts"
 MODELS = {
-    "granite-1B": "Granite 4.0 1B (used)",
+    "granite-1B": "Granite 4.0 1B (default)",
     "1.7B": "Qwen3 1.7B",
     "0.6B": "Qwen3 0.6B",
     "3.5-2B": "Qwen3.5 2B",
     "coder-1.5B": "Qwen2.5-Coder 1.5B",
-    "3.5-0.8B": "Qwen3.5 0.8B",
+    "3.5-0.8B": "Qwen3.5 0.8B (option)",
     "coder-0.5B": "Qwen2.5-Coder 0.5B",
     "granite-350M": "Granite 4.0 350M",
 }

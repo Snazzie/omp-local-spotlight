@@ -17,10 +17,10 @@
 <text x="615" y="395" text-anchor="middle" fill="#59636e">+20%</text>
 <path d="M695 96V376" stroke="#d1d9e0"/>
 <text x="695" y="395" text-anchor="middle" fill="#59636e">+30%</text>
-<text x="195" y="124" text-anchor="end">Granite 4.0 1B (used)</text>
+<text x="195" y="124" text-anchor="end">Granite 4.0 1B (default)</text>
 <path d="M306.6 110H476.5" stroke="#4c8dd6" stroke-width="3" stroke-opacity="0.45"/><circle cx="384.9" cy="110" r="6" fill="#4c8dd6"/>
 <path d="M283.8 128H498.0" stroke="#d1762a" stroke-width="3" stroke-opacity="0.45"/><circle cx="379.9" cy="128" r="6" fill="#d1762a"/>
-<text x="195" y="170" text-anchor="end">Qwen3.5 0.8B</text>
+<text x="195" y="170" text-anchor="end">Qwen3.5 0.8B (option)</text>
 <path d="M318.5 156H481.6" stroke="#4c8dd6" stroke-width="3" stroke-opacity="0.45"/><circle cx="394.0" cy="156" r="6" fill="#4c8dd6"/>
 <path d="M250.5 174H461.9" stroke="#d1762a" stroke-width="3" stroke-opacity="0.45"/><circle cx="344.8" cy="174" r="6" fill="#d1762a"/>
 <text x="195" y="216" text-anchor="end">Qwen2.5-Coder 0.5B</text>

@@ -2,7 +2,7 @@
 <rect width="760" height="404" rx="8" fill="#ffffff"/>
 <text x="20" y="32" font-size="17" font-weight="600">Relevant text kept</text>
 <text x="20" y="53" font-size="13" fill="#59636e">Keeping the top 25% of lines, average of three tests. Higher is better.</text>
-<text x="200" y="87" text-anchor="end">Granite 4.0 1B (used)</text>
+<text x="200" y="87" text-anchor="end">Granite 4.0 1B (default)</text>
 <rect x="210" y="70" width="420.4" height="24" rx="3" fill="#1a7f37"/>
 <text x="638.4" y="87">91%</text>
 <text x="200" y="119" text-anchor="end">Qwen3 1.7B</text>
@@ -17,7 +17,7 @@
 <text x="200" y="215" text-anchor="end">Qwen2.5-Coder 1.5B</text>
 <rect x="210" y="198" width="390.5" height="24" rx="3" fill="#4c8dd6"/>
 <text x="608.5" y="215">85%</text>
-<text x="200" y="247" text-anchor="end">Qwen3.5 0.8B</text>
+<text x="200" y="247" text-anchor="end">Qwen3.5 0.8B (option)</text>
 <rect x="210" y="230" width="378.9" height="24" rx="3" fill="#4c8dd6"/>
 <text x="596.9" y="247">82%</text>
 <text x="200" y="279" text-anchor="end">Qwen2.5-Coder 0.5B</text>

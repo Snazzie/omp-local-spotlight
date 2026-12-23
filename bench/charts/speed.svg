@@ -17,10 +17,10 @@
 <text x="200" y="215" text-anchor="end">Qwen2.5-Coder 1.5B</text>
 <rect x="210" y="198" width="360.3" height="24" rx="3" fill="#4c8dd6"/>
 <text x="578.3" y="215">235 ms</text>
-<text x="200" y="247" text-anchor="end">Qwen3.5 0.8B</text>
+<text x="200" y="247" text-anchor="end">Qwen3.5 0.8B (option)</text>
 <rect x="210" y="230" width="372.6" height="24" rx="3" fill="#4c8dd6"/>
 <text x="590.6" y="247">243 ms</text>
-<text x="200" y="279" text-anchor="end">Granite 4.0 1B (used)</text>
+<text x="200" y="279" text-anchor="end">Granite 4.0 1B (default)</text>
 <rect x="210" y="262" width="410.9" height="24" rx="3" fill="#1a7f37"/>
 <text x="628.9" y="279">268 ms</text>
 <text x="200" y="311" text-anchor="end">Qwen3.5 2B</text>

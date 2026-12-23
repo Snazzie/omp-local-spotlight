@@ -5,10 +5,10 @@
 <text x="200" y="87" text-anchor="end">No ranking</text>
 <rect x="210" y="70" width="367.8" height="24" rx="3" fill="#8c959f"/>
 <text x="585.8" y="87">354</text>
-<text x="200" y="119" text-anchor="end">Granite 4.0 1B (used)</text>
+<text x="200" y="119" text-anchor="end">Granite 4.0 1B (default)</text>
 <rect x="210" y="102" width="335.5" height="24" rx="3" fill="#1a7f37"/>
 <text x="553.5" y="119">323 (-9%)</text>
-<text x="200" y="151" text-anchor="end">Qwen3.5 0.8B</text>
+<text x="200" y="151" text-anchor="end">Qwen3.5 0.8B (option)</text>
 <rect x="210" y="134" width="339.7" height="24" rx="3" fill="#4c8dd6"/>
 <text x="557.7" y="151">327 (-8%)</text>
 <text x="200" y="183" text-anchor="end">Qwen2.5-Coder 0.5B</text>
