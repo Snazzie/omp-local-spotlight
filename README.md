@@ -40,7 +40,7 @@ Install the omp plugin from https://github.com/Snazzie/omp-local-spotlight-ranki
 4. Run: omp plugin doctor, and report any error for this plugin.
 
 Do not turn the plugin on or change my other omp settings. When you are done, tell me to:
-- restart omp and run /local-spotlight on, which downloads about 6 GB the first time
+- restart omp and run /local-spotlight-ranking on, which downloads about 6 GB the first time
 - wait until the footer shows "spotlight-ranking: local", and restart omp once more if it says "from next session"
 - check that I am signed in to Stencil in omp, because omp does not rank without it
 ```
@@ -54,9 +54,9 @@ omp plugin install github:Snazzie/omp-local-spotlight-ranking
 Start a new omp session, then turn on **Local Spotlight Ranking** at the top of `/settings` → **Tools**, or run:
 
 ```
-/local-spotlight on
-/local-spotlight off
-/local-spotlight status
+/local-spotlight-ranking on
+/local-spotlight-ranking off
+/local-spotlight-ranking status
 ```
 
 All sessions share one server. It starts when needed and exits after 30 minutes without a request.

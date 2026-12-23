@@ -242,7 +242,7 @@ export default function localSpotlight(pi: ExtensionAPI): void {
 	pi.on("session_shutdown", stopListening);
 	pi.on("turn_start", (_event, ctx) => void apply(settings, ctx));
 
-	pi.registerCommand("local-spotlight", {
+	pi.registerCommand("local-spotlight-ranking", {
 		description: "Rank tool output with a local model: on, off or status",
 		getArgumentCompletions: prefix =>
 			["on", "off", "status"].filter(value => value.startsWith(prefix)).map(value => ({ value, label: value })),
@@ -256,7 +256,7 @@ export default function localSpotlight(pi: ExtensionAPI): void {
 				const server = (await serverState()) ?? "not running";
 				ctx.ui.notify(`Local Spotlight is ${isOn() ? "on" : "off"}; server ${server}${servedBy ? ` via ${servedBy}` : ""}.`, "info");
 			} else {
-				ctx.ui.notify("Usage: /local-spotlight on|off|status", "warning");
+				ctx.ui.notify("Usage: /local-spotlight-ranking on|off|status", "warning");
 			}
 		},
 	});
