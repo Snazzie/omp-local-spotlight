@@ -51,6 +51,8 @@ Do not turn the plugin on or change my other omp settings. When you are done, te
 omp plugin install github:Snazzie/omp-local-spotlight-ranking
 ```
 
+**Updating from v0.3.2 or earlier:** the setting is now `local-spotlight-ranking.enabled`, so turn it on again. Until you do, omp ranks with Stencil Cloud if Spotlight Experiment is on.
+
 Start a new omp session, then turn on **Local Spotlight Ranking** at the top of `/settings` → **Tools**, or run:
 
 ```
@@ -69,7 +71,7 @@ On that machine, clone this repository and run:
 uv run server.py --host 0.0.0.0
 ```
 
-Allow port 8791 through its firewall for your private network. Then, on your PC, set **Local Spotlight Preferred Server** in `/settings` → **Tools** to its address, for example `192.168.1.20`. A full `http://` or `https://` URL also works.
+Allow port 8791 through its firewall for your private network. Then, on your PC, set **Local Spotlight Ranking: Preferred Server** in `/settings` → **Tools** to its address, for example `192.168.1.20`. A full `http://` or `https://` URL also works.
 
 - Your PC still downloads the model and does the ranking itself when the other machine does not answer. It tries that machine again after 30 seconds.
 - The model is loaded into your PC's GPU only when it is needed.
@@ -141,7 +143,20 @@ Raw numbers: [Qwen3.5 2B](bench/results/model-3.5-2B.json), [Qwen3.5 0.8B](bench
 
 ### omp with ranking on and off
 
-With ranking on, omp used **18% fewer tokens** and fixed the same bugs. This is a small test: 8 runs per side on 4 tasks.
+**What ranking adds.** Spotlight trims tool output on both sides here. "Off" gets no ranking, so omp picks the lines by its own rules. Nothing goes to Stencil Cloud. 8 runs per side on 4 tasks:
+
+| | Ranking on | Ranking off | Change |
+|---|---|---|---|
+| Fix passes the hidden tests | 8 of 8 | 8 of 8 | same |
+| Total tokens | 1.89 M | 2.37 M | −20% |
+| Tool output shown to the model | 223 k characters | 250 k characters | −11% |
+| Model calls | 136 | 154 | −12% |
+| Median time | 63 s | 64 s | same |
+| Ranking calls failed | 0 of 31 | all 31, on purpose | |
+
+**This does not prove a saving.** Resampling the 8 pairs gives anything from 37% fewer to 1% more tokens. Two pairs supply almost all of the difference (−47% and −59%); the other six range from −14% to +26%. One "off" run hit the 4-minute limit after its fix was finished; without that pair the change is −17%. [Raw numbers](bench/results/2026-12-23-ranking-only.json).
+
+**Against no Spotlight at all.** An earlier test compared trimming and local ranking together with Spotlight fully off, on the same tasks. omp used **18% fewer tokens** and fixed the same bugs:
 
 | | On | Off | Change |
 |---|---|---|---|
@@ -170,7 +185,7 @@ How far to trust this:
 - **Token use varies a lot between identical runs.** The same task with ranking off differed by up to about 50%, so the real saving could be much larger or smaller than 18%.
 - **Most tokens were cached input,** which is usually cheaper, so 18% fewer tokens does not mean an 18% lower bill.
 - **Three runs hit the 4-minute limit** (one on, two off) after the fix was finished, because omp was still waiting for a command the agent had left running. Under the strict rule below that makes 7 of 8 solved with ranking on and 6 of 8 off, but it says nothing about ranking. In the 5 pairs without such a run, ranking on used 22% fewer tokens and the median time was 66 s against 81 s.
-- **"On" is omp's trimming and local ranking together.** This does not show how much the ranking adds over trimming alone.
+- **"On" is omp's trimming and local ranking together.** The first table separates them.
 - **One model, one repository, small fixes.** Results may differ elsewhere.
 
 [Raw numbers](bench/results/2026-12-23.json).
@@ -181,11 +196,11 @@ An earlier run is [kept but invalid](bench/results/2026-12-23-gpu-busy-invalid.j
 
 - **Tasks:** four real bug fixes from [RaceIQ](https://github.com/SpeedHQ/RaceIQ), listed in [`bench/tasks.json`](bench/tasks.json). The agent gets the bug description and the code from just before the fix, without git history.
 - **Scoring:** the tests from the original fix are added after the agent stops. They fail before the real fix and pass after it. A run that hits the 4-minute limit counts as unsolved.
-- **Pairs:** each task runs with ranking on and off at the same time, two pairs at once, for about 10 minutes in total.
+- **Pairs:** each task runs with ranking on and off at the same time, two pairs at once.
 - **Model:** `subq-savant-1.4-free` at low effort, with the same prompt and tools on both sides and no personal rules or skills. The model is a cloud model; only the ranking is local.
-- **Other extensions:** the machine's installed omp extensions stayed on for both sides. One of them, TokenEconomizer, shortens some `bash` output before Spotlight sees it, so results may differ without it.
+- **Other extensions:** none in the ranking test. The earlier test kept the machine's installed omp extensions on for both sides; one of them, TokenEconomizer, shortens some `bash` output before Spotlight sees it.
 - **Settings:** omp normally skips ranking on a random share of outputs. Both shares are set to 0.
-- **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or an "off" run calls the server.
+- **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or an "off" run gets a ranking. `onoff.py` now runs the ranking test only.
 
 Reproduce on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
 

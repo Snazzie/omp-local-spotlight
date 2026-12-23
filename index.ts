@@ -16,8 +16,8 @@ const SILENCE_MS = 60_000;
 const READY_TIMEOUT_MS = 30 * 60_000;
 const PYTHON = path.join(import.meta.dir, ".venv", ...(process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"]));
 const LOG = path.join(os.homedir(), ".omp", "agent", "local-spotlight.log");
-const SETTING = "localSpotlight.enabled";
-const PREFERRED_SETTING = "localSpotlight.preferredUrl";
+const SETTING = "local-spotlight-ranking.enabled";
+const PREFERRED_SETTING = "local-spotlight-ranking.preferredUrl";
 
 /** Extensions load again on reload and in subagents, and a second registration throws. */
 const cfgEnabled =
@@ -42,7 +42,7 @@ const cfgPreferred =
 		default: "",
 		ui: {
 			tab: "tools",
-			label: "Local Spotlight Preferred Server",
+			label: "Local Spotlight Ranking: Preferred Server",
 			description:
 				"Address of a faster machine on your network running this plugin's server, such as 192.168.1.20. This PC does the ranking when it does not answer. Plain http sends tool output unencrypted, so use it only on a network you trust. Empty uses this PC",
 		},
@@ -181,7 +181,7 @@ function start(preferred: string, ctx: ExtensionContext): Promise<void> {
 		error => {
 			if (mine !== generation) return;
 			show("failed");
-			if (ctx.hasUI) ctx.ui.notify(`Local Spotlight: ${error.message}`, "error");
+			if (ctx.hasUI) ctx.ui.notify(`Local Spotlight Ranking: ${error.message}`, "error");
 		},
 	);
 }
@@ -220,7 +220,7 @@ async function apply(settings: Settings, ctx: ExtensionContext): Promise<void> {
 	else if (ctx.hasUI) ctx.ui.setStatus(STATUS, label());
 }
 
-export default function localSpotlight(pi: ExtensionAPI): void {
+export default function localSpotlightRanking(pi: ExtensionAPI): void {
 	// `omp plugin install` loads extensions to validate them, before any settings exist.
 	if (!isSettingsInitialized()) return;
 	const settings = pi.pi.settings;
@@ -251,10 +251,10 @@ export default function localSpotlight(pi: ExtensionAPI): void {
 			if (action === "on" || action === "off") {
 				cfgEnabled.set(settings, action === "on");
 				await apply(settings, ctx);
-				ctx.ui.notify(`Local Spotlight ${isOn() ? "on" : "off"}.`, "info");
+				ctx.ui.notify(`Local Spotlight Ranking ${isOn() ? "on" : "off"}.`, "info");
 			} else if (action === "status") {
 				const server = (await serverState()) ?? "not running";
-				ctx.ui.notify(`Local Spotlight is ${isOn() ? "on" : "off"}; server ${server}${servedBy ? ` via ${servedBy}` : ""}.`, "info");
+				ctx.ui.notify(`Local Spotlight Ranking is ${isOn() ? "on" : "off"}; server ${server}${servedBy ? ` via ${servedBy}` : ""}.`, "info");
 			} else {
 				ctx.ui.notify("Usage: /local-spotlight-ranking on|off|status", "warning");
 			}

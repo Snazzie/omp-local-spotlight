@@ -1,4 +1,6 @@
-"""Run omp on real bug fixes with Local Spotlight on and off, then compare. Windows only.
+"""Run omp on real bug fixes with local ranking on and off, then compare. Windows only.
+
+Spotlight trims tool output on both sides. "off" gets no ranking, so omp picks the lines by its own rules.
 
 usage: onoff.py prep|run|report REPO WORKDIR [--model M] [--thinking L] [--reps N] [--minutes N] [--limit SECONDS]
 
@@ -19,6 +21,7 @@ import threading
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 URL = "http://127.0.0.1:8791/v1/spotlight"
 TASKS = json.loads(pathlib.Path(__file__).with_name("tasks.json").read_text(encoding="utf-8"))["tasks"]
@@ -30,6 +33,7 @@ PACKAGES = ("", "client", "playwright")
 MAX_FILE = 3_000_000
 SLOW_RANKING_SECONDS = 1.5
 ARMS = {"on": "a", "off": "b"}
+NO_RANKING_PORT = 8799
 GIT = ["git", "-c", "user.name=bench", "-c", "user.email=bench@localhost", "-c", "commit.gpgsign=false"]
 
 
@@ -136,7 +140,7 @@ def run_one(task, rep, arm):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PI_", "OMP", "STENCIL", "TERN"))}
     command = [
         "omp", "-p", "--model", OPT.model, "--thinking", OPT.thinking, "--config", str(OPT.work / f"{arm}.yml"),
-        "--session-dir", str(sessions), "--no-rules", "--no-skills", "--no-context-files", "--no-title",
+        "--session-dir", str(sessions), "--no-extensions", "--no-rules", "--no-skills", "--no-context-files", "--no-title",
         "--approval-mode", "yolo", "--tools", "read,bash,edit,write,grep,glob", TASKS[task]["prompt"] + SUFFIX,
     ]  # fmt: skip
     began, timed_out = time.time(), False
@@ -180,13 +184,33 @@ def measure(sessions):
     return {**total, "ranking_failure_causes": dict(causes)}
 
 
+class NoRankingServer(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        """omp drops its open connections when it exits."""
+
+
+class NoRanking(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self.send_response(503)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
 def run():
     check_ranking_is_fast()
+    threading.Thread(target=NoRankingServer(("127.0.0.1", NO_RANKING_PORT), NoRanking).serve_forever, daemon=True).start()
+    urls = {"on": URL, "off": f"http://127.0.0.1:{NO_RANKING_PORT}/v1/spotlight"}
     if (OPT.work / "s").exists():
         shutil.rmtree(OPT.work / "s")
     for arm in ARMS:
         (OPT.work / f"{arm}.yml").write_text(
-            f"localSpotlight:\n  enabled: {str(arm == 'on').lower()}\nspotlight:\n  experiment:\n    holdout: 0\n    scoreFree: 0\n"
+            f"spotlight:\n  url: {urls[arm]}\n  experiment:\n    enabled: true\n    holdout: 0\n    scoreFree: 0\n"
         )
     began, rows, lock = time.time(), [], threading.Lock()
 
@@ -213,8 +237,8 @@ def report():
         print(arm, len(mine), add("solved"), add("tokens"), add("model_calls"), add("tool_output_chars"), statistics.median(row["seconds"] for row in mine), add("rankings"), add("rankings_failed"))
         if arm == "on" and add("rankings_failed") > 0.1 * add("rankings"):
             print("INVALID: more than 10% of rankings failed, so 'on' was mostly omp's unranked rules")
-        if arm == "off" and add("rankings"):
-            print("INVALID: 'off' runs called the ranking server")
+        if arm == "off" and add("rankings") != add("rankings_failed"):
+            print("INVALID: 'off' runs got rankings")
 
 
 if __name__ == "__main__":
