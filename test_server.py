@@ -8,7 +8,9 @@ import types
 import unittest
 import urllib.error
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import preferred
 import server
 
 server.PORT = 8795
@@ -29,7 +31,38 @@ class StubScorer:
         return [[1.0] * len(items) for _ in probes], len(items)
 
 
-sys.modules["scorer"] = types.SimpleNamespace(MODEL="stub", Scorer=StubScorer)
+sys.modules["scorer"] = types.SimpleNamespace(Scorer=StubScorer)
+sys.modules["model"] = types.SimpleNamespace(MODEL="stub", fetch=lambda report: None)
+
+
+class OtherMachine(BaseHTTPRequestHandler):
+    received = []
+
+    def do_GET(self):
+        self.send_response(204)
+        self.end_headers()
+
+    def do_POST(self):
+        self.received.append(dict(self.headers))
+        if b"slow" in self.rfile.read(int(self.headers["Content-Length"])):
+            time.sleep(preferred.ANSWER_SECONDS + 0.5)
+        body = b'{"model": "other", "answers": {"q": {"scores": [0.5]}}}'
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+def prefer(address, headers={"X-Local-Spotlight": "1"}):
+    url = f"http://127.0.0.1:{server.PORT}/prefer"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, json.dumps(address).encode(), headers)) as response:
+            return response.status
+    except urllib.error.HTTPError as error:
+        return error.code
 
 
 def send(body=None):
@@ -84,6 +117,47 @@ class ServerTest(unittest.TestCase):
         worker.join()
         self.assertEqual(slow, [200])
         self.assertEqual(ask("after")[0], 200)
+
+    def test_uses_preferred_machine_and_falls_back_when_it_stops(self):
+        other = ThreadingHTTPServer(("127.0.0.1", 0), OtherMachine)
+        threading.Thread(target=other.serve_forever, daemon=True).start()
+        self.addCleanup(prefer, None)
+        self.assertEqual(prefer(f"127.0.0.1:{other.server_port}"), 200)
+        body = json.dumps({"items": ["a"], "questions": {"q": {"probe": "x"}}}).encode()
+        with urllib.request.urlopen(urllib.request.Request(URL, body, {"Authorization": "Bearer secret"})) as response:
+            self.assertEqual(json.load(response)["model"], "other")
+        self.assertNotIn("authorization", {name.lower() for name in OtherMachine.received[-1]})
+        other.shutdown()
+        other.server_close()
+        self.assertEqual(json.loads(ask("a")[1])["model"], "stub")
+
+    def test_one_slow_answer_keeps_the_preferred_machine_and_two_drop_it(self):
+        other = ThreadingHTTPServer(("127.0.0.1", 0), OtherMachine)
+        other.handle_error = lambda *args: None
+        threading.Thread(target=other.serve_forever, daemon=True).start()
+        self.addCleanup(other.shutdown)
+        self.addCleanup(prefer, None)
+        prefer(f"127.0.0.1:{other.server_port}")
+        self.assertEqual(ask("slowly")[0], 503)
+        self.assertEqual(json.loads(ask("a")[1])["model"], "other")
+        self.assertEqual(ask("slowly")[0], 503)
+        self.assertEqual(json.loads(ask("slowly")[1])["model"], "stub")
+
+    def test_unreachable_preferred_machine_falls_back_in_time(self):
+        self.addCleanup(prefer, None)
+        prefer("192.0.2.1")
+        began = time.monotonic()
+        self.assertEqual(json.loads(ask("a")[1])["model"], "stub")
+        self.assertLess(time.monotonic() - began, 3)
+
+    def test_server_preferring_itself_still_answers(self):
+        self.addCleanup(prefer, None)
+        prefer(f"127.0.0.1:{server.PORT}")
+        self.assertEqual(json.loads(ask("a")[1])["model"], "stub")
+
+    def test_rejects_bad_address_and_web_pages(self):
+        self.assertEqual(prefer("ftp://box"), 400)
+        self.assertEqual(prefer("box", {}), 404)
 
 
 if __name__ == "__main__":

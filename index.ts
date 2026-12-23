@@ -10,12 +10,14 @@ import { isSettingsInitialized } from "@oh-my-pi/pi-coding-agent/config/settings
 const ORIGIN = "http://127.0.0.1:8791";
 const URL = `${ORIGIN}/v1/spotlight`;
 const STATUS = "local-spotlight";
+const SESSION_URL = Symbol.for("omp-local-spotlight.session-url");
 /** Loading can stall answers for a while; longer silence means no server is there. */
 const SILENCE_MS = 60_000;
 const READY_TIMEOUT_MS = 30 * 60_000;
 const PYTHON = path.join(import.meta.dir, ".venv", ...(process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"]));
 const LOG = path.join(os.homedir(), ".omp", "agent", "local-spotlight.log");
 const SETTING = "localSpotlight.enabled";
+const PREFERRED_SETTING = "localSpotlight.preferredUrl";
 
 /** Extensions load again on reload and in subagents, and a second registration throws. */
 const cfgEnabled =
@@ -28,31 +30,69 @@ const cfgEnabled =
 			tab: "tools",
 			label: "Local Spotlight Ranking",
 			description:
-				"Rank tool output with a local Qwen model instead of Stencil Cloud. All sessions share one server, which holds about 3 GB of NVIDIA GPU memory. Off, nothing calls Spotlight",
+				"Rank tool output with a local Qwen model instead of Stencil Cloud. All sessions share one server, which holds about 3 GB of NVIDIA GPU memory. Off, omp's Spotlight sends tool output to Stencil Cloud if Spotlight Experiment is on",
 		},
 	});
 
+const cfgPreferred =
+	lookup(PREFERRED_SETTING) ??
+	register({
+		id: PREFERRED_SETTING,
+		type: "string",
+		default: "",
+		ui: {
+			tab: "tools",
+			label: "Local Spotlight Preferred Server",
+			description:
+				"Address of a faster machine on your network running this plugin's server, such as 192.168.1.20. This PC does the ranking when it does not answer. Plain http sends tool output unencrypted, so use it only on a network you trust. Empty uses this PC",
+		},
+	});
+const cfgSpotlightUrl = lookup("spotlight.url")!;
+const cfgSpotlight = lookup("spotlight.experiment.enabled")!;
+
 /** omp's settings panel draws this cached list, which only collects built-in settings. */
 const panelSettings = orderedSettings();
-if (!panelSettings.includes(cfgEnabled)) panelSettings.push(cfgEnabled);
+for (const setting of [cfgEnabled, cfgPreferred]) if (!panelSettings.includes(setting)) panelSettings.push(setting);
 
 let starting: Promise<void> | undefined;
-let applied: boolean | undefined;
+let applied: string | undefined;
 /** Bumped by every on/off change, so a launch it supersedes stops waiting. */
 let generation = 0;
-/** omp decides at session start whether a session uses Spotlight at all. */
-let sessionUsesSpotlight = false;
+/** The preferred machine that answered last, when there is one. */
+let servedBy: string | null = null;
+let mode: "local" | "official" | "off" = "off";
+let waitsForNextSession = false;
 
-/** Off disables Spotlight rather than restoring the default URL, which is Stencil Cloud. */
-function applyEnvironment(on: boolean): void {
-	process.env.STENCIL_SPOTLIGHT_URL = URL;
-	process.env.PI_SPOTLIGHT_EXPERIMENT = on ? "1" : "0";
+type Settings = ExtensionAPI["pi"]["settings"];
+
+/**
+ * omp fixes a session's ranking URL when it starts, so a session that began on Stencil would keep
+ * sending there after switching to local. Spotlight stays off in such a session. The URL is kept
+ * on globalThis because a reload replaces this module but not omp's client.
+ */
+function applyEnvironment(on: boolean, settings: Settings): void {
+	const url = on ? URL : String(cfgSpotlightUrl.default);
+	process.env.STENCIL_SPOTLIGHT_URL = url;
+	if (on) process.env.PI_SPOTLIGHT_EXPERIMENT = "1";
+	else delete process.env.PI_SPOTLIGHT_EXPERIMENT;
+	const wanted = cfgSpotlight.get(settings) === true;
+	const shared = globalThis as { [SESSION_URL]?: string };
+	shared[SESSION_URL] ??= wanted ? url : "none";
+	waitsForNextSession = wanted && shared[SESSION_URL] !== url;
+	if (waitsForNextSession) process.env.PI_SPOTLIGHT_EXPERIMENT = "0";
+	mode = on ? "local" : wanted ? "official" : "off";
+}
+
+function label(detail?: string): string {
+	const note = waitsForNextSession ? "from next session" : detail;
+	return `spotlight-ranking: ${mode}${note ? ` (${note})` : ""}`;
 }
 
 /** "ready", the server's own progress word while it loads, or undefined when nothing answers. */
 async function serverState(): Promise<string | undefined> {
 	try {
-		const response = await fetch(URL, { signal: AbortSignal.timeout(1_000) });
+		const response = await fetch(URL, { signal: AbortSignal.timeout(2_000) });
+		servedBy = response.headers.get("x-served-by");
 		return response.status === 204 ? "ready" : (await response.json()).error;
 	} catch {
 		return undefined;
@@ -70,20 +110,31 @@ function run(command: string, args: string[], detached: boolean) {
 	return { child, exited };
 }
 
-async function launch(show: (text: string) => void): Promise<void> {
+async function sendPreferred(preferred: string): Promise<void> {
+	const response = await fetch(`${ORIGIN}/prefer`, {
+		method: "POST",
+		headers: { "x-local-spotlight": "1" },
+		body: JSON.stringify(preferred || null),
+		signal: AbortSignal.timeout(2_000),
+	}).catch(() => undefined);
+	if (response?.status === 400) throw new Error((await response.json()).message);
+}
+
+async function launch(preferred: string, show: (detail: string) => void): Promise<void> {
 	const mine = generation;
+	await sendPreferred(preferred);
 	const found = await serverState();
 	if (found === "ready") return;
 	if (found) return waitUntilReady(mine, show);
 	if (!fs.existsSync(PYTHON)) {
-		show("spotlight: installing");
+		show("installing");
 		const result = await run("uv", ["sync"], false).exited;
 		if (result !== 0) throw new Error(`uv sync failed (${result}); see ${LOG}`);
 	}
 	if (mine !== generation) return;
-	show("spotlight: loading");
+	show("loading");
 	fs.writeFileSync(LOG, "");
-	const { child, exited } = run(PYTHON, ["server.py"], true);
+	const { child, exited } = run(PYTHON, ["server.py", ...(preferred ? [`--prefer=${preferred}`] : [])], true);
 	child.unref();
 	let exit: number | string | undefined;
 	void exited.then(result => {
@@ -94,7 +145,7 @@ async function launch(show: (text: string) => void): Promise<void> {
 
 async function waitUntilReady(
 	mine: number,
-	show: (text: string) => void,
+	show: (detail: string) => void,
 	exitOf: () => number | string | undefined = () => undefined,
 ): Promise<void> {
 	let deadline = Date.now() + READY_TIMEOUT_MS;
@@ -105,7 +156,7 @@ async function waitUntilReady(
 		const state = await serverState();
 		if (state === "ready") return;
 		if (state) {
-			show(`spotlight: ${state}`);
+			show(state);
 			silentSince = Date.now();
 			if (state !== last) deadline = silentSince + READY_TIMEOUT_MS;
 			last = state;
@@ -117,19 +168,19 @@ async function waitUntilReady(
 	throw new Error(`local server was not ready in time; see ${LOG}`);
 }
 
-function start(ctx: ExtensionContext): Promise<void> {
-	const show = (text: string) => ctx.hasUI && ctx.ui.setStatus(STATUS, text);
+function start(preferred: string, ctx: ExtensionContext): Promise<void> {
+	const show = (detail?: string) => ctx.hasUI && ctx.ui.setStatus(STATUS, label(detail));
 	const mine = generation;
-	starting ??= launch(show).finally(() => {
+	starting ??= launch(preferred, show).finally(() => {
 		if (mine === generation) starting = undefined;
 	});
 	return starting.then(
 		() => {
-			if (mine === generation) show("spotlight: local");
+			if (mine === generation) show(servedBy ? `via ${servedBy}` : undefined);
 		},
 		error => {
 			if (mine !== generation) return;
-			show("spotlight: failed");
+			show("failed");
 			if (ctx.hasUI) ctx.ui.notify(`Local Spotlight: ${error.message}`, "error");
 		},
 	);
@@ -144,19 +195,29 @@ async function stop(): Promise<void> {
 	for (let i = 0; i < 50 && (await serverState()); i++) await Bun.sleep(100);
 }
 
-async function apply(on: boolean, ctx: ExtensionContext): Promise<void> {
-	if (on !== applied) {
-		applied = on;
-		applyEnvironment(on);
+function choice(settings: Settings) {
+	const on = cfgEnabled.get(settings) === true;
+	const preferred = String(cfgPreferred.get(settings) ?? "").trim();
+	return { on, preferred, key: on ? `local ${preferred}` : "official" };
+}
+
+async function apply(settings: Settings, ctx: ExtensionContext): Promise<void> {
+	const { on, preferred, key } = choice(settings);
+	applyEnvironment(on, settings);
+	if (key !== applied) {
+		applied = key;
 		generation++;
 		starting = undefined;
 		if (!on) await stop();
-		else if (!sessionUsesSpotlight && ctx.hasUI) {
-			ctx.ui.notify("This session started without Spotlight, so Local Spotlight applies from your next omp session.", "info");
+		if (ctx.hasUI && mode === "official") {
+			ctx.ui.notify("Official ranking sends tool output, your task and commands to Stencil Cloud.", "warning");
+		}
+		if (ctx.hasUI && waitsForNextSession) {
+			ctx.ui.notify("Restart omp to use this ranking. Until then this session ranks nothing.", "info");
 		}
 	}
-	if (on) void start(ctx);
-	else if (ctx.hasUI) ctx.ui.setStatus(STATUS, "spotlight: off");
+	if (on) void start(preferred, ctx);
+	else if (ctx.hasUI) ctx.ui.setStatus(STATUS, label());
 }
 
 export default function localSpotlight(pi: ExtensionAPI): void {
@@ -164,19 +225,22 @@ export default function localSpotlight(pi: ExtensionAPI): void {
 	if (!isSettingsInitialized()) return;
 	const settings = pi.pi.settings;
 	const isOn = () => cfgEnabled.get(settings) === true;
-	let unlisten: (() => void) | undefined;
+	let unlisten: (() => void)[] = [];
+	const stopListening = () => {
+		for (const stopOne of unlisten) stopOne();
+		unlisten = [];
+	};
 
-	applied = isOn();
-	sessionUsesSpotlight = applied;
-	applyEnvironment(applied);
+	applied = choice(settings).key;
+	applyEnvironment(isOn(), settings);
 
 	pi.on("session_start", (_event, ctx) => {
-		unlisten?.();
-		unlisten = ctx.hasUI ? cfgEnabled.listen(settings, () => apply(isOn(), ctx)) : undefined;
-		void apply(isOn(), ctx);
+		stopListening();
+		if (ctx.hasUI) unlisten = [cfgEnabled, cfgPreferred].map(setting => setting.listen(settings, () => apply(settings, ctx)));
+		void apply(settings, ctx);
 	});
-	pi.on("session_shutdown", () => unlisten?.());
-	pi.on("turn_start", (_event, ctx) => void apply(isOn(), ctx));
+	pi.on("session_shutdown", stopListening);
+	pi.on("turn_start", (_event, ctx) => void apply(settings, ctx));
 
 	pi.registerCommand("local-spotlight", {
 		description: "Rank tool output with a local model: on, off or status",
@@ -186,11 +250,11 @@ export default function localSpotlight(pi: ExtensionAPI): void {
 			const action = args.trim().toLowerCase() || "status";
 			if (action === "on" || action === "off") {
 				cfgEnabled.set(settings, action === "on");
-				await apply(isOn(), ctx);
+				await apply(settings, ctx);
 				ctx.ui.notify(`Local Spotlight ${isOn() ? "on" : "off"}.`, "info");
 			} else if (action === "status") {
 				const server = (await serverState()) ?? "not running";
-				ctx.ui.notify(`Local Spotlight is ${isOn() ? "on" : "off"}; server ${server}.`, "info");
+				ctx.ui.notify(`Local Spotlight is ${isOn() ? "on" : "off"}; server ${server}${servedBy ? ` via ${servedBy}` : ""}.`, "info");
 			} else {
 				ctx.ui.notify("Usage: /local-spotlight on|off|status", "warning");
 			}

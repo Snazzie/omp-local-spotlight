@@ -1,5 +1,6 @@
 """Local POST /v1/spotlight, compatible with omp's Spotlight client."""
 
+import argparse
 import gzip
 import json
 import os
@@ -9,6 +10,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import zstandard
+
+from preferred import FORWARDED, Preferred
 
 PORT = 8791
 MAX_BODY = 32 * 1024 * 1024
@@ -64,32 +67,63 @@ class Handler(BaseHTTPRequestHandler):
     def busy(self):
         self.reply(503, {"error": self.server.progress}, {"Retry-After": "2"})
 
+    def preferred(self):
+        """None for a forwarded request, so two servers never pass one back and forth."""
+        return None if self.headers.get(FORWARDED) else self.server.preferred
+
+    def may_control(self):
+        # The custom header and Host check keep web pages from controlling the server.
+        host = self.headers.get("Host", "").split(":")[0]
+        return self.client_address[0] == "127.0.0.1" and host in ("127.0.0.1", "localhost") and self.headers.get("X-Local-Spotlight")
+
     def do_GET(self):
         if self.path != "/v1/spotlight":
             return self.reply(404, {"error": "not_found"})
+        preferred = self.preferred()
+        if preferred and preferred.up():
+            self.send_response(204)
+            self.send_header("X-Served-By", preferred.host)
+            return self.end_headers()
+        self.server.need_model.set()
         if self.server.scorer is None:
             return self.busy()
         self.send_response(204)
         self.end_headers()
 
     def do_POST(self):
-        # The custom header keeps web pages from stopping the server with a cross-site request.
-        if self.path == "/shutdown" and self.headers.get("X-Local-Spotlight"):
+        if self.path == "/shutdown" and self.may_control() and not self.server.shared:
             self.reply(200, {})
             self.wfile.flush()
             os._exit(0)
         length = int(self.headers.get("Content-Length", 0))
+        if self.path == "/prefer" and self.may_control() and length <= FIELD_CHARS:
+            try:
+                self.server.prefer(json.loads(self.rfile.read(length)))
+            except ValueError as error:
+                return self.reply(400, {"error": "bad_request", "message": str(error)})
+            return self.reply(200, {})
         if self.path != "/v1/spotlight" or length > MAX_BODY:
             self.close_connection = True
             return self.reply(*((404, {"error": "not_found"}) if length <= MAX_BODY else (413, {"error": "payload_too_large"})))
         body = self.rfile.read(length)
-        if self.server.scorer is None:
-            return self.busy()
         try:
             items, probes, context = decode(body, self.headers.get("Content-Encoding"))
         except (ValueError, KeyError, TypeError, AttributeError, OSError, zstandard.ZstdError) as error:
             return self.reply(400, {"error": "bad_request", "message": str(error)})
         self.server.last_used = time.monotonic()
+        preferred = self.preferred()
+        if preferred:
+            began = time.perf_counter()
+            try:
+                answer = preferred.rank(body, self.headers.get("Content-Encoding"))
+            except TimeoutError:
+                return self.reply(503, {"error": "busy"})
+            if answer is not None:
+                print(f"{len(items)} items, {len(probes)} questions, forwarded, {(time.perf_counter() - began) * 1000:.0f} ms", flush=True)
+                return self.reply(200, answer)
+        if self.server.scorer is None:
+            self.server.need_model.set()
+            return self.busy()
         if not self.server.gpu.acquire(timeout=QUEUE_SECONDS):
             print(f"busy: dropped {len(items)} items", flush=True)
             return self.reply(503, {"error": "busy"}, {"Retry-After": "2"})
@@ -113,24 +147,47 @@ class Server(ThreadingHTTPServer):
     scorer = None
     model = None
     progress = "loading"
+    preferred = None
+    shared = False
+    last_used = 0
 
     def report(self, text):
         self.progress = text
+
+    def prefer(self, text):
+        if text != (self.preferred and self.preferred.text):
+            self.preferred = Preferred(text, PORT) if text else None
+
+    def idle(self):
+        return not self.shared and time.monotonic() - self.last_used > IDLE_EXIT_SECONDS
 
     def handle_error(self, request, client_address):
         if not isinstance(sys.exception(), ConnectionError):
             super().handle_error(request, client_address)
 
 
-def main():
+def main(host="127.0.0.1", prefer=None):
     try:
-        server = Server(("127.0.0.1", PORT), Handler)
+        server = Server((host, PORT), Handler)
     except OSError:
         sys.exit(f"port {PORT} is taken: already running")
     server.gpu = threading.Lock()
+    server.need_model = threading.Event()
+    server.shared = host != "127.0.0.1"
+    server.last_used = time.monotonic()
+    server.prefer(prefer)
+    if not prefer:
+        server.need_model.set()
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    from model import MODEL, fetch
+
+    fetch(server.report)
+    # The preferred machine may do all the work, so GPU memory is taken only when this one has to.
+    while not server.need_model.wait(30):
+        if server.idle():
+            return
     # Imported only once the port is ours, so a duplicate launch exits before loading torch.
-    from scorer import MODEL, Scorer
+    from scorer import Scorer
 
     scorer = Scorer(report=server.report)
     server.model = MODEL
@@ -138,9 +195,12 @@ def main():
     server.last_used = time.monotonic()
     server.scorer = scorer
     print(f"ready on http://127.0.0.1:{PORT}/v1/spotlight", flush=True)
-    while time.monotonic() - server.last_used < IDLE_EXIT_SECONDS:
+    while not server.idle():
         time.sleep(30)
 
 
 if __name__ == "__main__":
-    main()
+    options = argparse.ArgumentParser()
+    options.add_argument("--host", default="127.0.0.1", help="0.0.0.0 serves other machines and never exits when idle")
+    options.add_argument("--prefer", help="address of a server to use while it answers")
+    main(**vars(options.parse_args()))

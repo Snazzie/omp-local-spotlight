@@ -6,8 +6,10 @@ omp can trim long tool output (files, logs, search results) down to the lines th
 
 ## Privacy
 
-- **Ranking stays on your machine.** Tool output, your task and the command are sent only to `127.0.0.1`.
-- **No cloud fallback.** If the local server is off, busy or slow, omp uses its own rules without ranking. Turning the plugin off turns Spotlight off; it does not switch back to Stencil.
+- **Ranking stays on your machine.** Tool output, your task and the command are sent only to `127.0.0.1`, and from there to another machine only if you set one.
+- **No cloud fallback.** While local ranking is on and the local server is down, busy or slow, omp uses its own rules without ranking.
+- **Off means official.** Turning local ranking off returns omp to Stencil's cloud if omp's own **Spotlight Experiment** setting is on. The footer always shows which one is in use: `spotlight-ranking: local`, `official` or `off`.
+- **Switching between them needs an omp restart.** omp fixes the ranking address when a session starts, so after a switch the open session ranks nothing.
 - **Nothing is logged except sizes.** The server log holds line counts, token counts and timings, not content.
 
 What this does not cover:
@@ -38,6 +40,23 @@ Start a new omp session, then turn on **Local Spotlight Ranking** at the top of 
 ```
 
 All sessions share one server. It starts when needed and exits after 30 minutes without a request.
+
+### Use a faster machine on your network
+
+On that machine, clone this repository and run:
+
+```sh
+uv run server.py --host 0.0.0.0
+```
+
+Allow port 8791 through its firewall for your private network. Then, on your PC, set **Local Spotlight Preferred Server** in `/settings` → **Tools** to its address, for example `192.168.1.20`. A full `http://` or `https://` URL also works.
+
+- Your PC still downloads the model and does the ranking itself when the other machine does not answer. It tries that machine again after 30 seconds.
+- The model is loaded into your PC's GPU only when it is needed.
+- The footer shows `spotlight-ranking: local (via 192.168.1.20)` while the other machine is in use.
+- Your Stencil credential is not sent to it.
+
+**The server has no password and plain `http` is not encrypted.** Anyone on that network can use it or read the tool output passing by, so do this only on a network you trust. Never open the port to the internet; use an SSH tunnel or VPN instead.
 
 To also keep `omp spot` and sessions without the plugin on the local server:
 
@@ -133,7 +152,7 @@ uv run smoke.py         # real model, needs the server running
 
 ## Limits
 
-- **Sharing the GPU makes ranking slow.** A game or another model can push it past omp's 5-second limit, and omp then trims without ranking. The server also slows the other program, so turn it off while gaming.
+- **Sharing the GPU makes ranking slow.** A game or another model can push it past omp's 5-second limit, and omp then trims without ranking. The server also slows the other program, so while gaming use a [preferred server](#use-a-faster-machine-on-your-network) or turn it off, which switches to Stencil if Spotlight Experiment is on.
 - **Very long outputs** (around 70,000 tokens) take 6 to 7 seconds, which is also past that limit.
 - **Ranking can miss.** In the function test it dropped about a quarter of the relevant lines.
 - **The settings row uses an omp internal**, so an omp update could hide it or stop the plugin from loading.
