@@ -1,17 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 212" width="760" height="212" role="img" aria-label="Total omp tokens per batch of 8 runs" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
-<rect width="760" height="212" rx="8" fill="#ffffff"/>
-<text x="20" y="32" font-size="17" font-weight="600">Total omp tokens per batch of 8 runs</text>
-<text x="20" y="53" font-size="13" fill="#59636e">The two grey bars are the same setup, so the differences here are noise.</text>
-<text x="200" y="87" text-anchor="end">No ranking, batch 1</text>
-<rect x="210" y="70" width="419.2" height="24" rx="3" fill="#8c959f"/>
-<text x="637.2" y="87">2.37 M</text>
-<text x="200" y="119" text-anchor="end">No ranking, batch 2</text>
-<rect x="210" y="102" width="301.9" height="24" rx="3" fill="#8c959f"/>
-<text x="519.9" y="119">1.71 M</text>
-<text x="200" y="151" text-anchor="end">Qwen3 1.7B</text>
-<rect x="210" y="134" width="334.1" height="24" rx="3" fill="#4c8dd6"/>
-<text x="552.1" y="151">1.89 M</text>
-<text x="200" y="183" text-anchor="end">Granite 4.0 1B (used)</text>
-<rect x="210" y="166" width="323.8" height="24" rx="3" fill="#1a7f37"/>
-<text x="541.8" y="183">1.83 M</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 308" width="760" height="308" role="img" aria-label="Total tokens in omp against no ranking" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="308" rx="8" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" font-weight="600">Total tokens in omp against no ranking</text>
+<text x="20" y="53" font-size="13" fill="#59636e">Total of 20 runs each. Every difference here is within the noise. Lower is better.</text>
+<text x="200" y="87" text-anchor="end">No ranking</text>
+<rect x="210" y="70" width="372.4" height="24" rx="3" fill="#8c959f"/>
+<text x="590.4" y="87">5.27 M</text>
+<text x="200" y="119" text-anchor="end">Qwen3.5 0.8B</text>
+<rect x="210" y="102" width="321.1" height="24" rx="3" fill="#4c8dd6"/>
+<text x="539.1" y="119">4.55 M (-14%)</text>
+<text x="200" y="151" text-anchor="end">Granite 4.0 1B (used)</text>
+<rect x="210" y="134" width="337.4" height="24" rx="3" fill="#1a7f37"/>
+<text x="555.4" y="151">4.78 M (-9%)</text>
+<text x="200" y="183" text-anchor="end">Qwen2.5-Coder 0.5B</text>
+<rect x="210" y="166" width="360.7" height="24" rx="3" fill="#4c8dd6"/>
+<text x="578.7" y="183">5.11 M (-3%)</text>
+<text x="200" y="215" text-anchor="end">Qwen3 0.6B</text>
+<rect x="210" y="198" width="362.8" height="24" rx="3" fill="#4c8dd6"/>
+<text x="580.8" y="215">5.14 M (-3%)</text>
+<text x="200" y="247" text-anchor="end">Qwen3 1.7B</text>
+<rect x="210" y="230" width="362.9" height="24" rx="3" fill="#4c8dd6"/>
+<text x="580.9" y="247">5.14 M (-3%)</text>
+<text x="200" y="279" text-anchor="end">Qwen3.5 2B</text>
+<rect x="210" y="262" width="383.3" height="24" rx="3" fill="#4c8dd6"/>
+<text x="601.3" y="279">5.43 M (+3%)</text>
 </svg>

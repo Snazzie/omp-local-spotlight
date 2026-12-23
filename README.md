@@ -139,74 +139,41 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 ### omp with ranking on and off
 
-**What ranking adds.** Spotlight trims tool output on both sides here. "Off" gets no ranking, so omp picks the lines by its own rules. Nothing goes to Stencil Cloud. Except where Granite is named, the tests in this section ranked with Qwen3 1.7B, the earlier model. 8 runs per side on 4 tasks:
+Does ranking make omp use fewer model calls or tokens? Spotlight trims tool output in every run here; "no ranking" means omp picks the lines by its own rules. Each row is 20 runs: 4 bugs, 5 times each. Nothing goes to Stencil Cloud.
 
-| | Ranking on | Ranking off | Change |
-|---|---|---|---|
-| Fix passes the hidden tests | 8 of 8 | 8 of 8 | same |
-| Total tokens | 1.89 M | 2.37 M | −20% |
-| Tool output shown to the model | 223 k characters | 250 k characters | −11% |
-| Model calls | 136 | 154 | −12% |
-| Median time | 63 s | 64 s | same |
-| Ranking calls failed | 0 of 31 | all 31, on purpose | |
+![Model calls in omp for each model against no ranking](bench/charts/calls.svg)
 
-![Total omp tokens per batch, with and without ranking](bench/charts/tokens.svg)
+![Total tokens in omp for each model against no ranking](bench/charts/tokens.svg)
 
-![Model calls per batch, with and without ranking](bench/charts/calls.svg)
+| | Model calls | Change | Likely range | Total tokens | Change | Likely range | Bugs fixed |
+|---|---|---|---|---|---|---|---|
+| No ranking | 354 |  |  | 5.27 M |  |  | 20 of 20 |
+| Granite 4.0 1B (used) | 323 | −9% | −19% to +2% | 4.78 M | −9% | −22% to +6% | 20 of 20 |
+| Qwen3.5 0.8B | 327 | −8% | −17% to +3% | 4.55 M | −14% | −26% to +1% | 19 of 20 |
+| Qwen2.5-Coder 0.5B | 340 | −4% | −16% to +10% | 5.11 M | −3% | −21% to +18% | 20 of 20 |
+| Qwen3 1.7B | 346 | −2% | −13% to +11% | 5.14 M | −3% | −19% to +17% | 20 of 20 |
+| Qwen3 0.6B | 356 | +1% | −11% to +14% | 5.14 M | −3% | −15% to +14% | 20 of 20 |
+| Qwen3.5 2B | 369 | +4% | −9% to +19% | 5.43 M | +3% | −13% to +23% | 20 of 20 |
 
-**This does not show a saving.** A second batch of 8 runs without ranking used 1.71 M tokens, less than the 1.89 M with ranking. The same setup varied by 0.66 M tokens between batches, more than any difference measured here. A batch ranked by Granite 4.0 1B used 1.83 M. All of these runs fixed the bug. Raw numbers: [first batch](bench/results/2026-12-23-ranking-only.json), [repeat without ranking](bench/results/2026-12-23-no-ranking-repeat.json), [Granite](bench/results/2026-12-23-granite-1B.json).
+**This does not show a saving.** Every likely range includes zero (95%, from resampling the runs of each bug), and the order does not follow ranking quality. The same bug and setup can take twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs without ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
 
-**Against no Spotlight at all.** An earlier test compared trimming and local ranking together with Spotlight fully off, on the same tasks. omp used **18% fewer tokens** and fixed the same bugs:
-
-| | On | Off | Change |
-|---|---|---|---|
-| Fix passes the hidden tests | 8 of 8 | 8 of 8 | same |
-| Total tokens | 1.73 M | 2.11 M | −18% |
-| Tool output shown to the model | 208 k characters | 296 k characters | −30% |
-| Model calls | 125 | 132 | −5% |
-| Median time | 64 s | 88 s | −27% |
-| Ranking calls failed | 0 of 26 | none made | |
-
-Total tokens for each pair:
-
-| Task | On | Off | Change |
-|---|---|---|---|
-| Fuel units, run 1 | 250 k | 271 k | −8% |
-| Fuel units, run 2 | 217 k | 260 k | −16% |
-| Lap glitch, run 1 | 185 k | 226 k | −18% |
-| Lap glitch, run 2 | 177 k | 234 k | −25% |
-| Wheel lock-up, run 1 | 296 k | 448 k | −34% |
-| Wheel lock-up, run 2 | 421 k | 383 k | +10% |
-| Pit label, run 1 | 118 k | 115 k | +3% |
-| Pit label, run 2 | 69 k | 171 k | −60% |
-
-How far to trust this:
-
-- **Token use varies a lot between identical runs.** The same task with ranking off differed by up to about 50%, so the real saving could be much larger or smaller than 18%.
-- **Most tokens were cached input,** which is usually cheaper, so 18% fewer tokens does not mean an 18% lower bill.
-- **Three runs hit the 4-minute limit** (one on, two off) after the fix was finished, because omp was still waiting for a command the agent had left running. Under the strict rule below that makes 7 of 8 solved with ranking on and 6 of 8 off, but it says nothing about ranking. In the 5 pairs without such a run, ranking on used 22% fewer tokens and the median time was 66 s against 81 s.
-- **"On" is omp's trimming and local ranking together.** The first table separates them.
-- **One model, one repository, small fixes.** Results may differ elsewhere.
-
-[Raw numbers](bench/results/2026-12-23.json).
-
-An earlier run is [kept but invalid](bench/results/2026-12-23-gpu-busy-invalid.json): a game was using the same GPU and all 27 ranking calls timed out. In that run "on" used 10% more tokens than "off", so check that ranking is really working before expecting a saving.
+"No ranking" and Granite ran side by side; the other models ran afterwards, one at a time, so changes in the cloud model's behaviour over that time could also affect them. Two models from the table above were not run in omp. [Raw numbers](bench/results/omp-runs.json).
 
 **Method**
 
 - **Tasks:** four real bug fixes from [RaceIQ](https://github.com/SpeedHQ/RaceIQ), listed in [`bench/tasks.json`](bench/tasks.json). The agent gets the bug description and the code from just before the fix, without git history.
-- **Scoring:** the tests from the original fix are added after the agent stops. They fail before the real fix and pass after it. A run that hits the 4-minute limit counts as unsolved.
-- **Pairs:** each task runs with ranking on and off at the same time, two pairs at once.
+- **Scoring:** the tests from the original fix are added after the agent stops. They fail before the real fix and pass after it. "Bugs fixed" counts runs whose fix passes, even when omp was stopped at the 4-minute limit (7 runs were, 6 of them already fixed).
+- **Load:** four omp runs at a time.
 - **Model:** `subq-savant-1.4-free` at low effort, with the same prompt and tools on both sides and no personal rules or skills. The model is a cloud model; only the ranking is local.
-- **Other extensions:** none in the ranking test. The earlier test kept the machine's installed omp extensions on for both sides; one of them, TokenEconomizer, shortens some `bash` output before Spotlight sees it.
+- **Other extensions:** none.
 - **Settings:** omp normally skips ranking on a random share of outputs. Both shares are set to 0.
-- **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or an "off" run gets a ranking. `onoff.py` now runs the ranking test only.
+- **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or an "off" run gets a ranking.
 
-Reproduce on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
+Reproduce the no-ranking and Granite rows on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
 
 ```sh
-uv run bench/onoff.py prep path/to/RaceIQ path/to/workdir
-uv run bench/onoff.py run path/to/RaceIQ path/to/workdir
+uv run bench/onoff.py prep path/to/RaceIQ path/to/workdir --reps 5
+uv run bench/onoff.py run path/to/RaceIQ path/to/workdir --reps 5 --minutes 45
 ```
 
 ## Tests

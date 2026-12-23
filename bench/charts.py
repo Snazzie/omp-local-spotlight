@@ -87,17 +87,17 @@ def main():
     points = [(MODELS[key], facts[key]["median_ms"], facts[key]["text_saved_at_90"], colour(key), "left" if key in ("granite-1B", "coder-1.5B") else "right") for key in MODELS]
     scatter("speed-saving", "Speed against text saved", "Tool output that can be cut while 90% of the relevant lines survive. Top left is best.", points)
 
-    ranking = load("2026-12-23-ranking-only")
-    batches = [
-        ("No ranking, batch 1", [row for row in ranking if row["arm"] == "off"], NO_MODEL),
-        ("No ranking, batch 2", load("2026-12-23-no-ranking-repeat"), NO_MODEL),
-        ("Qwen3 1.7B", [row for row in ranking if row["arm"] == "on"], OTHER),
-        ("Granite 4.0 1B (used)", load("2026-12-23-granite-1B"), USED),
-    ]
-    tokens = [(label, sum(row["tokens"] for row in rows) / 1e6, c) for label, rows, c in batches]
-    bars("tokens", "Total omp tokens per batch of 8 runs", "The two grey bars are the same setup, so the differences here are noise.", [(label, value, f"{value:.2f} M", c) for label, value, c in tokens], 2.6)
-    calls = [(label, sum(row["model_calls"] for row in rows), c) for label, rows, c in batches]
-    bars("calls", "Model calls per batch of 8 runs", "The two grey bars are the same setup, so the differences here are noise.", [(label, value, str(value), c) for label, value, c in calls], 170)
+    runs = load("omp-runs")
+    for name, field, title, unit in (("calls", "model_calls", "Model calls", 1), ("tokens", "tokens", "Total tokens", 1e6)):
+        totals = {}
+        for row in runs:
+            totals[row["arm"]] = totals.get(row["arm"], 0) + row[field] / unit
+        baseline = totals.pop("none")
+        shown = lambda value: f"{value:.0f}" if unit == 1 else f"{value:.2f} M"
+        rows = [("No ranking", baseline, shown(baseline), NO_MODEL)]
+        for key in sorted(totals, key=totals.get):
+            rows.append((MODELS[key], totals[key], f"{shown(totals[key])} ({100 * (totals[key] / baseline - 1):+.0f}%)", colour(key)))
+        bars(name, f"{title} in omp against no ranking", "Total of 20 runs each. Every difference here is within the noise. Lower is better.", rows, 1.2 * max(row[1] for row in rows))
 
 
 if __name__ == "__main__":
