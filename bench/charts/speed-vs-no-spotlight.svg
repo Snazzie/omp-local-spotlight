@@ -1,29 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-label="Time added per tool output against no Spotlight" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
-<rect width="760" height="340" rx="8" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-label="Time added per tool output against no Spotlight" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="372" rx="8" fill="#ffffff"/>
 <text x="20" y="32" font-size="17" font-weight="600">Time added per tool output against no Spotlight</text>
-<text x="20" y="53" font-size="13" fill="#59636e">No Spotlight adds 0 ms. Median ranking time, RTX 3080 Ti, about 2,600 tokens. Shorter is better.</text>
+<text x="20" y="53" font-size="13" fill="#59636e">No Spotlight adds 0 ms. Median, about 300 lines. RTX 3080 Ti, except Jev (includes the network). Shorter is better.</text>
 <text x="200" y="87" text-anchor="end">Granite 4.0 350M</text>
-<rect x="210" y="70" width="173.3" height="24" rx="3" fill="#4c8dd6"/>
-<text x="391.3" y="87">+113 ms</text>
+<rect x="210" y="70" width="118.1" height="24" rx="3" fill="#4c8dd6"/>
+<text x="336.1" y="87">+113 ms</text>
 <text x="200" y="119" text-anchor="end">Qwen2.5-Coder 0.5B</text>
-<rect x="210" y="102" width="197.8" height="24" rx="3" fill="#4c8dd6"/>
-<text x="415.8" y="119">+129 ms</text>
+<rect x="210" y="102" width="134.9" height="24" rx="3" fill="#4c8dd6"/>
+<text x="352.9" y="119">+129 ms</text>
 <text x="200" y="151" text-anchor="end">Qwen3 0.6B</text>
-<rect x="210" y="134" width="234.6" height="24" rx="3" fill="#4c8dd6"/>
-<text x="452.6" y="151">+153 ms</text>
+<rect x="210" y="134" width="160.0" height="24" rx="3" fill="#4c8dd6"/>
+<text x="378.0" y="151">+153 ms</text>
 <text x="200" y="183" text-anchor="end">Qwen3 1.7B</text>
-<rect x="210" y="166" width="300.5" height="24" rx="3" fill="#4c8dd6"/>
-<text x="518.5" y="183">+196 ms</text>
+<rect x="210" y="166" width="204.9" height="24" rx="3" fill="#4c8dd6"/>
+<text x="422.9" y="183">+196 ms</text>
 <text x="200" y="215" text-anchor="end">Qwen2.5-Coder 1.5B</text>
-<rect x="210" y="198" width="360.3" height="24" rx="3" fill="#4c8dd6"/>
-<text x="578.3" y="215">+235 ms</text>
+<rect x="210" y="198" width="245.7" height="24" rx="3" fill="#4c8dd6"/>
+<text x="463.7" y="215">+235 ms</text>
 <text x="200" y="247" text-anchor="end">Qwen3.5 0.8B (option)</text>
-<rect x="210" y="230" width="372.6" height="24" rx="3" fill="#4c8dd6"/>
-<text x="590.6" y="247">+243 ms</text>
+<rect x="210" y="230" width="254.0" height="24" rx="3" fill="#4c8dd6"/>
+<text x="472.0" y="247">+243 ms</text>
 <text x="200" y="279" text-anchor="end">Granite 4.0 1B (default)</text>
-<rect x="210" y="262" width="410.9" height="24" rx="3" fill="#1a7f37"/>
-<text x="628.9" y="279">+268 ms</text>
+<rect x="210" y="262" width="280.2" height="24" rx="3" fill="#1a7f37"/>
+<text x="498.2" y="279">+268 ms</text>
 <text x="200" y="311" text-anchor="end">Qwen3.5 2B</text>
-<rect x="210" y="294" width="421.7" height="24" rx="3" fill="#4c8dd6"/>
-<text x="639.7" y="311">+275 ms</text>
+<rect x="210" y="294" width="287.5" height="24" rx="3" fill="#4c8dd6"/>
+<text x="505.5" y="311">+275 ms</text>
+<text x="200" y="343" text-anchor="end">Jev 1.14 (paid cloud)</text>
+<rect x="210" y="326" width="398.3" height="24" rx="3" fill="#bc4c00"/>
+<text x="616.3" y="343">+381 ms</text>
 </svg>

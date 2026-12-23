@@ -1,0 +1,27 @@
+{
+ "model": "jev-1.14",
+ "service": "OpenCode Go",
+ "text_saved_at_90": 85.5,
+ "results": {
+  "code scores": {
+   "samples": 60,
+   "auc": 0.952,
+   "recall_at_25": 0.948
+  },
+  "line scores": {
+   "samples": 61,
+   "auc": 0.952,
+   "recall_at_25": 0.951
+  },
+  "log scores": {
+   "samples": 40,
+   "auc": 1.0,
+   "recall_at_25": 1.0
+  }
+ },
+ "median_ms": 381,
+ "max_ms": 3378,
+ "input_tokens": 1564541,
+ "list_price_usd": 0.0657,
+ "go_allowance_usd": 0.3943
+}

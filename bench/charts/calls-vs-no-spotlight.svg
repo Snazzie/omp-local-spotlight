@@ -1,48 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" width="760" height="384" role="img" aria-label="Change in model calls against no Spotlight" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
-<rect width="760" height="384" rx="8" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 422" width="760" height="422" role="img" aria-label="Change in model calls against no Spotlight" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="422" rx="8" fill="#ffffff"/>
 <text x="20" y="32" font-size="17" font-weight="600">Change in model calls against no Spotlight</text>
 <text x="20" y="53" font-size="13" fill="#59636e">omp totals over 20 runs each. Thin lines are the likely range. Left is better.</text>
-<path d="M215.0 70V350" stroke="#d1d9e0"/>
-<text x="215.0" y="371" text-anchor="middle" fill="#59636e">-30%</text>
-<path d="M295.0 70V350" stroke="#d1d9e0"/>
-<text x="295.0" y="371" text-anchor="middle" fill="#59636e">-20%</text>
-<path d="M375.0 70V350" stroke="#d1d9e0"/>
-<text x="375.0" y="371" text-anchor="middle" fill="#59636e">-10%</text>
-<path d="M455.0 70V350" stroke="#d1d9e0"/>
-<text x="455.0" y="371" text-anchor="middle" fill="#59636e">no Spotlight</text>
-<path d="M535.0 70V350" stroke="#d1d9e0"/>
-<text x="535.0" y="371" text-anchor="middle" fill="#59636e">+10%</text>
-<path d="M615.0 70V350" stroke="#d1d9e0"/>
-<text x="615.0" y="371" text-anchor="middle" fill="#59636e">+20%</text>
-<path d="M695.0 70V350" stroke="#d1d9e0"/>
-<text x="695.0" y="371" text-anchor="middle" fill="#59636e">+30%</text>
-<text x="195" y="94" text-anchor="end">Granite 4.0 1B (default)</text>
-<rect x="351.5" y="76" width="103.5" height="26" fill="#1a7f37"/>
-<path d="M274.2 89H455.0M274.2 84v10M455.0 84v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
-<text x="742" y="94" text-anchor="end" font-weight="600">-13%</text>
-<text x="195" y="132" text-anchor="end">Qwen3.5 0.8B (option)</text>
-<rect x="360.1" y="114" width="94.9" height="26" fill="#4c8dd6"/>
-<path d="M284.0 127H462.4M284.0 122v10M462.4 122v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
-<text x="742" y="132" text-anchor="end" font-weight="600">-12%</text>
-<text x="195" y="170" text-anchor="end">Qwen2.5-Coder 0.5B</text>
-<rect x="388.2" y="152" width="66.8" height="26" fill="#4c8dd6"/>
-<path d="M295.8 165H510.3M295.8 160v10M510.3 160v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
-<text x="742" y="170" text-anchor="end" font-weight="600">-8%</text>
-<text x="195" y="208" text-anchor="end">Qwen3 1.7B</text>
-<rect x="401.1" y="190" width="53.9" height="26" fill="#4c8dd6"/>
-<path d="M314.8 203H520.1M314.8 198v10M520.1 198v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
-<text x="742" y="208" text-anchor="end" font-weight="600">-7%</text>
-<text x="195" y="246" text-anchor="end">Trimming, no ranking</text>
-<rect x="418.3" y="228" width="36.7" height="26" fill="#8c959f"/>
-<path d="M323.7 241H540.3M323.7 236v10M540.3 236v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
-<text x="742" y="246" text-anchor="end" font-weight="600">-5%</text>
-<text x="195" y="284" text-anchor="end">Qwen3 0.6B</text>
-<rect x="422.7" y="266" width="32.3" height="26" fill="#4c8dd6"/>
-<path d="M330.6 279H541.7M330.6 274v10M541.7 274v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
-<text x="742" y="284" text-anchor="end" font-weight="600">-4%</text>
-<text x="195" y="322" text-anchor="end">Qwen3.5 2B</text>
-<rect x="450.7" y="304" width="4.3" height="26" fill="#4c8dd6"/>
-<path d="M346.8 317H582.4M346.8 312v10M582.4 312v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
-<text x="742" y="322" text-anchor="end" font-weight="600">-1%</text>
-<path d="M455.0 70V350" stroke="#1f2328" stroke-width="2"/>
+<path d="M215.0 70V388" stroke="#d1d9e0"/>
+<text x="215.0" y="409" text-anchor="middle" fill="#59636e">-30%</text>
+<path d="M295.0 70V388" stroke="#d1d9e0"/>
+<text x="295.0" y="409" text-anchor="middle" fill="#59636e">-20%</text>
+<path d="M375.0 70V388" stroke="#d1d9e0"/>
+<text x="375.0" y="409" text-anchor="middle" fill="#59636e">-10%</text>
+<path d="M455.0 70V388" stroke="#d1d9e0"/>
+<text x="455.0" y="409" text-anchor="middle" fill="#59636e">no Spotlight</text>
+<path d="M535.0 70V388" stroke="#d1d9e0"/>
+<text x="535.0" y="409" text-anchor="middle" fill="#59636e">+10%</text>
+<path d="M615.0 70V388" stroke="#d1d9e0"/>
+<text x="615.0" y="409" text-anchor="middle" fill="#59636e">+20%</text>
+<path d="M695.0 70V388" stroke="#d1d9e0"/>
+<text x="695.0" y="409" text-anchor="middle" fill="#59636e">+30%</text>
+<text x="195" y="94" text-anchor="end">Jev 1.14 (paid cloud)</text>
+<rect x="342.9" y="76" width="112.1" height="26" fill="#bc4c00"/>
+<path d="M269.6 89H445.2M269.6 84v10M445.2 84v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="94" text-anchor="end" font-weight="600">-14%</text>
+<text x="195" y="132" text-anchor="end">Granite 4.0 1B (default)</text>
+<rect x="351.5" y="114" width="103.5" height="26" fill="#1a7f37"/>
+<path d="M274.2 127H455.0M274.2 122v10M455.0 122v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="132" text-anchor="end" font-weight="600">-13%</text>
+<text x="195" y="170" text-anchor="end">Qwen3.5 0.8B (option)</text>
+<rect x="360.1" y="152" width="94.9" height="26" fill="#4c8dd6"/>
+<path d="M284.0 165H462.4M284.0 160v10M462.4 160v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="170" text-anchor="end" font-weight="600">-12%</text>
+<text x="195" y="208" text-anchor="end">Qwen2.5-Coder 0.5B</text>
+<rect x="388.2" y="190" width="66.8" height="26" fill="#4c8dd6"/>
+<path d="M295.8 203H510.3M295.8 198v10M510.3 198v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="208" text-anchor="end" font-weight="600">-8%</text>
+<text x="195" y="246" text-anchor="end">Qwen3 1.7B</text>
+<rect x="401.1" y="228" width="53.9" height="26" fill="#4c8dd6"/>
+<path d="M314.8 241H520.1M314.8 236v10M520.1 236v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="246" text-anchor="end" font-weight="600">-7%</text>
+<text x="195" y="284" text-anchor="end">Trimming, no ranking</text>
+<rect x="418.3" y="266" width="36.7" height="26" fill="#8c959f"/>
+<path d="M323.7 279H540.3M323.7 274v10M540.3 274v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="284" text-anchor="end" font-weight="600">-5%</text>
+<text x="195" y="322" text-anchor="end">Qwen3 0.6B</text>
+<rect x="422.7" y="304" width="32.3" height="26" fill="#4c8dd6"/>
+<path d="M330.6 317H541.7M330.6 312v10M541.7 312v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="322" text-anchor="end" font-weight="600">-4%</text>
+<text x="195" y="360" text-anchor="end">Qwen3.5 2B</text>
+<rect x="450.7" y="342" width="4.3" height="26" fill="#4c8dd6"/>
+<path d="M346.8 355H582.4M346.8 350v10M582.4 350v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="360" text-anchor="end" font-weight="600">-1%</text>
+<path d="M455.0 70V388" stroke="#1f2328" stroke-width="2"/>
 </svg>

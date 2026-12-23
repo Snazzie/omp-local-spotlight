@@ -1,0 +1,464 @@
+[
+ {
+  "items": 258,
+  "ms": 481,
+  "status": 200,
+  "allowance": 0.00263642,
+  "error": null
+ },
+ {
+  "items": 61,
+  "ms": 325,
+  "status": 200,
+  "allowance": 0.00095458,
+  "error": null
+ },
+ {
+  "items": 180,
+  "ms": 324,
+  "status": 200,
+  "allowance": 0.00191117,
+  "error": null
+ },
+ {
+  "items": 142,
+  "ms": 419,
+  "status": 200,
+  "allowance": 0.00159138,
+  "error": null
+ },
+ {
+  "items": 80,
+  "ms": 344,
+  "status": 200,
+  "allowance": 0.00151175,
+  "error": null
+ },
+ {
+  "items": 137,
+  "ms": 351,
+  "status": 200,
+  "allowance": 0.00148428,
+  "error": null
+ },
+ {
+  "items": 38,
+  "ms": 320,
+  "status": 200,
+  "allowance": 0.00078246,
+  "error": null
+ },
+ {
+  "items": 50,
+  "ms": 339,
+  "status": 200,
+  "allowance": 0.00089687,
+  "error": null
+ },
+ {
+  "items": 118,
+  "ms": 316,
+  "status": 200,
+  "allowance": 0.00130234,
+  "error": null
+ },
+ {
+  "items": 48,
+  "ms": 280,
+  "status": 200,
+  "allowance": 0.0008006,
+  "error": null
+ },
+ {
+  "items": 36,
+  "ms": 342,
+  "status": 200,
+  "allowance": 0.00064663,
+  "error": null
+ },
+ {
+  "items": 130,
+  "ms": 308,
+  "status": 200,
+  "allowance": 0.00139028,
+  "error": null
+ },
+ {
+  "items": 142,
+  "ms": 354,
+  "status": 200,
+  "allowance": 0.00175165,
+  "error": null
+ },
+ {
+  "items": 122,
+  "ms": 410,
+  "status": 200,
+  "allowance": 0.00131695,
+  "error": null
+ },
+ {
+  "items": 171,
+  "ms": 352,
+  "status": 200,
+  "allowance": 0.00181541,
+  "error": null
+ },
+ {
+  "items": 30,
+  "ms": 582,
+  "status": 200,
+  "allowance": 0.0006106,
+  "error": null
+ },
+ {
+  "items": 121,
+  "ms": 420,
+  "status": 200,
+  "allowance": 0.00128092,
+  "error": null
+ },
+ {
+  "items": 50,
+  "ms": 557,
+  "status": 200,
+  "allowance": 0.00082782,
+  "error": null
+ },
+ {
+  "items": 38,
+  "ms": 388,
+  "status": 200,
+  "allowance": 0.0008316,
+  "error": null
+ },
+ {
+  "items": 62,
+  "ms": 342,
+  "status": 200,
+  "allowance": 0.00122396,
+  "error": null
+ },
+ {
+  "items": 123,
+  "ms": 361,
+  "status": 200,
+  "allowance": 0.00125118,
+  "error": null
+ },
+ {
+  "items": 53,
+  "ms": 333,
+  "status": 200,
+  "allowance": 0.00083286,
+  "error": null
+ },
+ {
+  "items": 114,
+  "ms": 433,
+  "status": 200,
+  "allowance": 0.0012285,
+  "error": null
+ },
+ {
+  "items": 48,
+  "ms": 287,
+  "status": 200,
+  "allowance": 0.000787,
+  "error": null
+ },
+ {
+  "items": 295,
+  "ms": 373,
+  "status": 200,
+  "allowance": 0.00297284,
+  "error": null
+ },
+ {
+  "items": 135,
+  "ms": 300,
+  "status": 200,
+  "allowance": 0.00142783,
+  "error": null
+ },
+ {
+  "items": 109,
+  "ms": 378,
+  "status": 200,
+  "allowance": 0.00118062,
+  "error": null
+ },
+ {
+  "items": 264,
+  "ms": 415,
+  "status": 200,
+  "allowance": 0.00272992,
+  "error": null
+ },
+ {
+  "items": 202,
+  "ms": 429,
+  "status": 200,
+  "allowance": 0.0019399,
+  "error": null
+ },
+ {
+  "items": 61,
+  "ms": 345,
+  "status": 200,
+  "allowance": 0.00103244,
+  "error": null
+ },
+ {
+  "items": 112,
+  "ms": 323,
+  "status": 200,
+  "allowance": 0.00122447,
+  "error": null
+ },
+ {
+  "items": 140,
+  "ms": 309,
+  "status": 200,
+  "allowance": 0.00149436,
+  "error": null
+ },
+ {
+  "items": 903,
+  "ms": 406,
+  "status": 200,
+  "allowance": 0.00966142,
+  "error": null
+ },
+ {
+  "items": 53,
+  "ms": 303,
+  "status": 200,
+  "allowance": 0.00094702,
+  "error": null
+ },
+ {
+  "items": 91,
+  "ms": 325,
+  "status": 200,
+  "allowance": 0.00123908,
+  "error": null
+ },
+ {
+  "items": 93,
+  "ms": 334,
+  "status": 200,
+  "allowance": 0.0014999,
+  "error": null
+ },
+ {
+  "items": 130,
+  "ms": 324,
+  "status": 200,
+  "allowance": 0.00131947,
+  "error": null
+ },
+ {
+  "items": 60,
+  "ms": 296,
+  "status": 200,
+  "allowance": 0.00099137,
+  "error": null
+ },
+ {
+  "items": 80,
+  "ms": 302,
+  "status": 200,
+  "allowance": 0.00122497,
+  "error": null
+ },
+ {
+  "items": 121,
+  "ms": 312,
+  "status": 200,
+  "allowance": 0.00130183,
+  "error": null
+ },
+ {
+  "items": 53,
+  "ms": 491,
+  "status": 200,
+  "allowance": 0.00082858,
+  "error": null
+ },
+ {
+  "items": 80,
+  "ms": 7477,
+  "status": 200,
+  "allowance": 0.00104,
+  "error": null
+ },
+ {
+  "items": 903,
+  "ms": 674,
+  "status": 200,
+  "allowance": 0.00964732,
+  "error": null
+ },
+ {
+  "items": 141,
+  "ms": 354,
+  "status": 200,
+  "allowance": 0.00152762,
+  "error": null
+ },
+ {
+  "items": 92,
+  "ms": 343,
+  "status": 200,
+  "allowance": 0.00147118,
+  "error": null
+ },
+ {
+  "items": 84,
+  "ms": 346,
+  "status": 200,
+  "allowance": 0.00102362,
+  "error": null
+ },
+ {
+  "items": 53,
+  "ms": 396,
+  "status": 200,
+  "allowance": 0.00080816,
+  "error": null
+ },
+ {
+  "items": 30,
+  "ms": 297,
+  "status": 200,
+  "allowance": 0.00065898,
+  "error": null
+ },
+ {
+  "items": 48,
+  "ms": 312,
+  "status": 200,
+  "allowance": 0.0007943,
+  "error": null
+ },
+ {
+  "items": 137,
+  "ms": 298,
+  "status": 200,
+  "allowance": 0.00147647,
+  "error": null
+ },
+ {
+  "items": 60,
+  "ms": 302,
+  "status": 200,
+  "allowance": 0.00098532,
+  "error": null
+ },
+ {
+  "items": 58,
+  "ms": 283,
+  "status": 200,
+  "allowance": 0.00097499,
+  "error": null
+ },
+ {
+  "items": 40,
+  "ms": 326,
+  "status": 200,
+  "allowance": 0.00067309,
+  "error": null
+ },
+ {
+  "items": 68,
+  "ms": 320,
+  "status": 200,
+  "allowance": 0.00096566,
+  "error": null
+ },
+ {
+  "items": 90,
+  "ms": 293,
+  "status": 200,
+  "allowance": 0.00115844,
+  "error": null
+ },
+ {
+  "items": 53,
+  "ms": 292,
+  "status": 200,
+  "allowance": 0.00081875,
+  "error": null
+ },
+ {
+  "items": 115,
+  "ms": 318,
+  "status": 200,
+  "allowance": 0.0012605,
+  "error": null
+ },
+ {
+  "items": 89,
+  "ms": 328,
+  "status": 200,
+  "allowance": 0.00117986,
+  "error": null
+ },
+ {
+  "items": 114,
+  "ms": 342,
+  "status": 200,
+  "allowance": 0.00123808,
+  "error": null
+ },
+ {
+  "items": 37,
+  "ms": 282,
+  "status": 200,
+  "allowance": 0.00065621,
+  "error": null
+ },
+ {
+  "items": 903,
+  "ms": 393,
+  "status": 200,
+  "allowance": 0.009671500000000001,
+  "error": null
+ },
+ {
+  "items": 29,
+  "ms": 308,
+  "status": 200,
+  "allowance": 0.00055062,
+  "error": null
+ },
+ {
+  "items": 29,
+  "ms": 290,
+  "status": 200,
+  "allowance": 0.00053802,
+  "error": null
+ },
+ {
+  "items": 28,
+  "ms": 301,
+  "status": 200,
+  "allowance": 0.00053575,
+  "error": null
+ },
+ {
+  "items": 65,
+  "ms": 291,
+  "status": 200,
+  "allowance": 0.00099918,
+  "error": null
+ },
+ {
+  "items": 80,
+  "ms": 313,
+  "status": 200,
+  "allowance": 0.00101304,
+  "error": null
+ }
+]
