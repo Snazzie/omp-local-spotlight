@@ -60,7 +60,7 @@ let applied: string | undefined;
 let generation = 0;
 /** The preferred machine that answered last, when there is one. */
 let servedBy: string | null = null;
-let mode: "local" | "official" | "off" = "off";
+let mode: "local" | "stencil" | "off" = "off";
 let waitsForNextSession = false;
 
 type Settings = ExtensionAPI["pi"]["settings"];
@@ -80,7 +80,7 @@ function applyEnvironment(on: boolean, settings: Settings): void {
 	shared[SESSION_URL] ??= wanted ? url : "none";
 	waitsForNextSession = wanted && shared[SESSION_URL] !== url;
 	if (waitsForNextSession) process.env.PI_SPOTLIGHT_EXPERIMENT = "0";
-	mode = on ? "local" : wanted ? "official" : "off";
+	mode = on ? "local" : wanted ? "stencil" : "off";
 }
 
 function label(detail?: string): string {
@@ -198,7 +198,7 @@ async function stop(): Promise<void> {
 function choice(settings: Settings) {
 	const on = cfgEnabled.get(settings) === true;
 	const preferred = String(cfgPreferred.get(settings) ?? "").trim();
-	return { on, preferred, key: on ? `local ${preferred}` : "official" };
+	return { on, preferred, key: on ? `local ${preferred}` : "stencil" };
 }
 
 async function apply(settings: Settings, ctx: ExtensionContext): Promise<void> {
@@ -209,8 +209,8 @@ async function apply(settings: Settings, ctx: ExtensionContext): Promise<void> {
 		generation++;
 		starting = undefined;
 		if (!on) await stop();
-		if (ctx.hasUI && mode === "official") {
-			ctx.ui.notify("Official ranking sends tool output, your task and commands to Stencil Cloud.", "warning");
+		if (ctx.hasUI && mode === "stencil") {
+			ctx.ui.notify("Stencil ranking sends tool output, your task and commands to Stencil Cloud.", "warning");
 		}
 		if (ctx.hasUI && waitsForNextSession) {
 			ctx.ui.notify("Restart omp to use this ranking. Until then this session ranks nothing.", "info");

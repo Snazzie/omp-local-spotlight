@@ -8,7 +8,7 @@ omp can trim long tool output (files, logs, search results) down to the lines th
 
 - **Ranking stays on your machine.** Tool output, your task and the command are sent only to `127.0.0.1`, and from there to another machine only if you set one.
 - **No cloud fallback.** While local ranking is on and the local server is down, busy or slow, omp uses its own rules without ranking.
-- **Off means official.** Turning local ranking off returns omp to Stencil's cloud if omp's own **Spotlight Experiment** setting is on. The footer always shows which one is in use: `spotlight-ranking: local`, `official` or `off`.
+- **Off means Stencil.** Turning local ranking off returns omp to Stencil's cloud if omp's own **Spotlight Experiment** setting is on. The footer always shows which one is in use: `spotlight-ranking: local`, `stencil` or `off`.
 - **Switching between them needs an omp restart.** omp fixes the ranking address when a session starts, so after a switch the open session ranks nothing.
 - **Nothing is logged except sizes.** The server log holds line counts, token counts and timings, not content.
 
