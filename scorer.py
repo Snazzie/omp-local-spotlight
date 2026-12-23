@@ -55,16 +55,16 @@ AttentionInterface.register("reading", reading_attention)
 
 
 class Scorer:
-    def __init__(self, all_layers=False, report=lambda text: None):
+    def __init__(self, all_layers=False, report=lambda text: None, folder=None, heads_file=HEADS_FILE):
         self.device = torch.accelerator.current_accelerator(check_available=True)
         if self.device is None:
             raise SystemExit("no supported GPU: needs an NVIDIA GPU or an Apple Silicon Mac")
-        folder = fetch(report)
+        folder = folder or fetch(report)
         self.tokenizer = AutoTokenizer.from_pretrained(folder)
         model = AutoModelForCausalLM.from_pretrained(folder, dtype=torch.bfloat16, attn_implementation="reading")
         self.model = model.model
         if not all_layers:
-            chosen = json.loads(HEADS_FILE.read_text())
+            chosen = json.loads(heads_file.read_text())
             self.kind = KINDS.index(chosen["kind"])
             self.mode = chosen["mode"]
             self.layers, self.heads = map(list, zip(*chosen["heads"]))

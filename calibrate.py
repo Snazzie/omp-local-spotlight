@@ -1,4 +1,7 @@
-"""Pick retrieval heads on labelled tool output, then compare with baselines on held-out output."""
+"""Pick retrieval heads on labelled tool output, then compare with baselines on held-out output.
+
+usage: calibrate.py [1.7B|0.6B]    (1.7B rewrites heads.json, which the server uses)
+"""
 
 import ast
 import json
@@ -7,17 +10,24 @@ import pathlib
 import random
 import re
 import statistics
+import sys
 import sysconfig
 import time
 
 import torch
 
+from model import MODEL, REVISION, fetch
 from scorer import BLANK_PROBE, HEADS_FILE, KINDS, MODES, PROBE, Scorer, combine
 
 STDLIB = pathlib.Path(sysconfig.get_paths()["stdlib"])
 CALIBRATION_MODULES = "argparse ast calendar cgi configparser copy csv datetime difflib doctest ftplib gettext gzip heapq imaplib inspect locale mailbox nntplib optparse pdb pickle".split()
 HELDOUT_MODULES = "platform plistlib poplib pprint pydoc random sched shutil smtplib socket statistics string subprocess tarfile telnetlib tempfile textwrap threading trace turtle uuid zipfile".split()
 WINDOW = 300
+RESULTS = pathlib.Path(__file__).parent / "bench" / "results"
+SIZES = {
+    "1.7B": (MODEL, REVISION, HEADS_FILE),
+    "0.6B": ("Qwen/Qwen3-0.6B-Base", "da87bfb608c14b7cf20ba1ce41287e8de496c0cd", RESULTS / "heads-0.6B.json"),
+}
 
 CALIBRATION_FAILURES = [
     ("Why did the test run fail?", ["    def test_total(self):", ">       assert cart.total() == 30", "E       assert 27 == 30", "tests/test_cart.py:41: AssertionError"]),
@@ -138,8 +148,8 @@ def bm25(lines, question):
     ]
 
 
-def calibrate(calibration):
-    scorer = Scorer(all_layers=True)
+def calibrate(calibration, folder, heads_file):
+    scorer = Scorer(all_layers=True, folder=folder)
     total = len(scorer.model.layers)
 
     per_head = {}
@@ -173,18 +183,21 @@ def calibrate(calibration):
         print(f"layers<={depth}: {depth_best['mode']} {depth_best['kind']} x{len(depth_best['heads'])} calibration AUC {depth_best['calibration_auc']:.3f}")
         if best is None or depth_best["calibration_auc"] > best["calibration_auc"] + 0.005:
             best = depth_best
-    HEADS_FILE.write_text(json.dumps(best, indent=1))
+    heads_file.write_text(json.dumps(best, indent=1))
     print("chosen", best)
     del scorer, cached
     torch.cuda.empty_cache()
 
 
 def main():
+    size = sys.argv[1] if len(sys.argv) > 1 else "1.7B"
+    model, revision, heads_file = SIZES[size]
+    folder = fetch(model=model, revision=revision)
     rng = random.Random(7)
     calibration = samples(CALIBRATION_MODULES, CALIBRATION_FAILURES, rng)
     heldout = samples(HELDOUT_MODULES, HELDOUT_FAILURES, rng)
-    calibrate(calibration)
-    scorer = Scorer()
+    calibrate(calibration, folder, heads_file)
+    scorer = Scorer(folder=folder, heads_file=heads_file)
     scorer.score(heldout[0][1], [PROBE])
     torch.cuda.reset_peak_memory_stats()
     results, times, sizes = {}, [], []
@@ -202,11 +215,16 @@ def main():
         }.items():
             results.setdefault((group, name), []).append((auc(values, gold), recall(values, gold)))
     print(f"\nheld-out: {len(heldout)} samples; layers run: {len(scorer.model.layers)}")
+    summary = {}
     for (group, name), rows in sorted(results.items()):
         aucs, recalls = zip(*rows)
+        summary[f"{group} {name}"] = {"samples": len(rows), "auc": round(statistics.mean(aucs), 3), "recall_at_25": round(statistics.mean(recalls), 3)}
         print(f"{group:5} {name:10} n={len(rows):3} AUC {statistics.mean(aucs):.3f}  recall@25% {statistics.mean(recalls):.3f}")
     print(f"latency ms: median {statistics.median(times):.0f}, max {max(times):.0f}; tokens: median {statistics.median(sizes):.0f}, max {max(sizes)}")
-    print(f"peak VRAM {torch.cuda.max_memory_allocated() / 1e9:.2f} GB")
+    peak = torch.cuda.max_memory_allocated() / 1e9
+    print(f"peak VRAM {peak:.2f} GB")
+    facts = {"model": model, "revision": revision, "gpu": torch.cuda.get_device_name(), "median_ms": round(statistics.median(times)), "max_ms": round(max(times)), "peak_gpu_gb": round(peak, 2)}
+    (RESULTS / f"model-{size}.json").write_text(json.dumps({**facts, "results": summary}, indent=1))
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ REVISION = "ea980cb0a6c2ae4b936e82123acc929f1cec04c1"
 FILES = ("config.json", "tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt", "model.safetensors")
 
 
-def fetch(report=lambda text: None, cache_dir=None):
+def fetch(report=lambda text: None, cache_dir=None, model=MODEL, revision=REVISION):
     """Download whatever is missing and return the model's folder."""
 
     class Progress(tqdm):
@@ -25,6 +25,6 @@ def fetch(report=lambda text: None, cache_dir=None):
             return super().update(n)
 
     for name in FILES:
-        path = hf_hub_download(MODEL, name, revision=REVISION, cache_dir=cache_dir, tqdm_class=Progress)
+        path = hf_hub_download(model, name, revision=revision, cache_dir=cache_dir, tqdm_class=Progress)
     report("loading")
     return pathlib.Path(path).parent

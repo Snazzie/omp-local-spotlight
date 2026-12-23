@@ -106,6 +106,20 @@ Median 269 ms, slowest 524 ms, peak GPU memory 3.6 GB, on an otherwise idle RTX 
 
 Reproduce with `uv run calibrate.py`. This also rewrites `heads.json`.
 
+**Would a smaller model do?** The plugin uses Qwen3-1.7B. Qwen3-0.6B, with its own heads chosen the same way, on the same 161 samples:
+
+| | 1.7B (used) | 0.6B |
+|---|---|---|
+| Find a function | 75% | 76% |
+| Find one line | 95% (58 of 61) | 90% (55 of 61) |
+| Find the error in a log | 100% | 100% |
+| Median time | 196 ms | 153 ms |
+| Peak GPU memory | 3.6 GB | 1.7 GB |
+
+The only visible loss is three single-line samples, which is too few to say how large the real gap is. The log test is too easy to separate the two. Both ran one after the other on the RTX 3080 Ti; times vary between runs, which is why the 1.7B median differs from the one above. The effect of 0.6B on solved tasks or token use has not been tested.
+
+Raw numbers: [1.7B](bench/results/model-1.7B.json), [0.6B](bench/results/model-0.6B.json). Reproduce with `uv run calibrate.py 1.7B` and `uv run calibrate.py 0.6B`.
+
 **Compared with a cloud chat model.** On the same samples, asking `subq-savant-1.4-free` at low effort to pick the lines scored 90% (function), 84% (one line) and 100% (log). It took a median of 3.4 s and up to 47.9 s, against omp's 5-second limit. `eval_chat.py` runs this comparison and sends the samples to OpenCode; its [saved answers](bench/results/savant-low.json) are included.
 
 ### omp with ranking on and off

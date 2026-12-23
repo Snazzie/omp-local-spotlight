@@ -1,0 +1,55 @@
+{
+ "model": "Qwen/Qwen3-0.6B-Base",
+ "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+ "gpu": "NVIDIA GeForce RTX 3080 Ti",
+ "median_ms": 153,
+ "max_ms": 313,
+ "peak_gpu_gb": 1.71,
+ "results": {
+  "code attention": {
+   "samples": 60,
+   "auc": 0.85,
+   "recall_at_25": 0.757
+  },
+  "code bm25": {
+   "samples": 60,
+   "auc": 0.618,
+   "recall_at_25": 0.453
+  },
+  "code head+tail": {
+   "samples": 60,
+   "auc": 0.444,
+   "recall_at_25": 0.148
+  },
+  "line attention": {
+   "samples": 61,
+   "auc": 0.911,
+   "recall_at_25": 0.902
+  },
+  "line bm25": {
+   "samples": 61,
+   "auc": 0.623,
+   "recall_at_25": 0.525
+  },
+  "line head+tail": {
+   "samples": 61,
+   "auc": 0.488,
+   "recall_at_25": 0.23
+  },
+  "log attention": {
+   "samples": 40,
+   "auc": 0.993,
+   "recall_at_25": 1.0
+  },
+  "log bm25": {
+   "samples": 40,
+   "auc": 0.5,
+   "recall_at_25": 0.125
+  },
+  "log head+tail": {
+   "samples": 40,
+   "auc": 0.375,
+   "recall_at_25": 0.1
+  }
+ }
+}
