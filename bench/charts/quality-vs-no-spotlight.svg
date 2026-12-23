@@ -2,7 +2,7 @@
 <rect width="760" height="532" rx="8" fill="#ffffff"/>
 <text x="20" y="32" font-size="17" font-weight="600">Relevant text lost against no Spotlight</text>
 <text x="20" y="53" font-size="13" fill="#59636e">No Spotlight loses 0% but cuts nothing. Each row cuts 75% of the lines. Shorter is better.</text>
-<text x="200" y="87" text-anchor="end">Jev 1.14 (paid cloud)</text>
+<text x="200" y="87" text-anchor="end">Jev 1.14</text>
 <rect x="210" y="70" width="15.5" height="24" rx="3" fill="#bc4c00"/>
 <text x="233.5" y="87">3%</text>
 <text x="200" y="119" text-anchor="end">Granite 4.0 1B (default)</text>

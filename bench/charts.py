@@ -20,7 +20,7 @@ MODELS = {
     "3.5-0.8B": "Qwen3.5 0.8B (option)",
     "coder-0.5B": "Qwen2.5-Coder 0.5B",
     "granite-350M": "Granite 4.0 350M",
-    "jev-1.14": "Jev 1.14 (paid cloud)",
+    "jev-1.14": "Jev 1.14",
     "swe-pruner": "SWE-Pruner",
     "jina-v3": "jina-reranker-v3",
     "open-provence": "OpenProvence xsmall",

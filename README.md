@@ -152,7 +152,7 @@ The time is for ranking only, not a whole omp task. The last chart shows how muc
 
 | Model | Find a function | Find one line | Find the error in a log | Median time | Peak GPU memory | Ranking cost |
 |---|---|---|---|---|---|---|
-| [Jev 1.14 (cloud, comparison only)](bench/results/model-jev-1.14.json) | 95% | 95% | 100% | 381 ms | none | [Paid](#what-ranking-costs) |
+| [Jev 1.14](bench/results/model-jev-1.14.json) | 95% | 95% | 100% | 381 ms | none | [Paid](#what-ranking-costs) |
 | [Granite 4.0 1B (default)](bench/results/model-granite-1B.json) | 81% | 93% | 100% | 268 ms | 3.4 GB | Free |
 | [Qwen3 1.7B](bench/results/model-1.7B.json) | 75% | 95% | 100% | 196 ms | 3.6 GB | Free |
 | [Qwen3 0.6B](bench/results/model-0.6B.json) | 76% | 90% | 100% | 153 ms | 1.7 GB | Free |
@@ -228,7 +228,7 @@ Does Spotlight make omp use fewer tokens or model calls? The baseline is Spotlig
 | | Total tokens | Change | Likely range | Model calls | Change | Likely range | Bugs fixed |
 |---|---|---|---|---|---|---|---|
 | No Spotlight | 6.40 M |  |  | 371 |  |  | 18 of 20 |
-| Jev 1.14 (paid cloud, comparison only) | 4.42 M | −31% | −41% to −17% | 319 | −14% | −23% to −1% | 20 of 20 |
+| Jev 1.14 | 4.42 M | −31% | −41% to −17% | 319 | −14% | −23% to −1% | 20 of 20 |
 | Qwen3.5 0.8B (option) | 4.55 M | −29% | −40% to −15% | 327 | −12% | −21% to +1% | 19 of 20 |
 | Granite 4.0 1B (default) | 4.78 M | −25% | −36% to −10% | 323 | −13% | −23% to 0% | 20 of 20 |
 | Qwen2.5-Coder 0.5B | 5.11 M | −20% | −35% to 0% | 340 | −8% | −20% to +7% | 20 of 20 |

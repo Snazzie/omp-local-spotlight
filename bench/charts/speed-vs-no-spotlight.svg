@@ -35,7 +35,7 @@
 <text x="200" y="407" text-anchor="end">jina-reranker-v3</text>
 <rect x="210" y="390" width="352.3" height="24" rx="3" fill="#4c8dd6"/>
 <text x="570.3" y="407">+337 ms</text>
-<text x="200" y="439" text-anchor="end">Jev 1.14 (paid cloud)</text>
+<text x="200" y="439" text-anchor="end">Jev 1.14</text>
 <rect x="210" y="422" width="398.3" height="24" rx="3" fill="#bc4c00"/>
 <text x="616.3" y="439">+381 ms</text>
 </svg>

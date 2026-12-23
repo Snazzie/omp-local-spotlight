@@ -16,7 +16,7 @@
 <text x="615.0" y="485" text-anchor="middle" fill="#59636e">+20%</text>
 <path d="M695.0 70V464" stroke="#d1d9e0"/>
 <text x="695.0" y="485" text-anchor="middle" fill="#59636e">+30%</text>
-<text x="195" y="94" text-anchor="end">Jev 1.14 (paid cloud)</text>
+<text x="195" y="94" text-anchor="end">Jev 1.14</text>
 <rect x="342.9" y="76" width="112.1" height="26" fill="#bc4c00"/>
 <path d="M269.6 89H445.2M269.6 84v10M445.2 84v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
 <text x="742" y="94" text-anchor="end" font-weight="600">-14%</text>

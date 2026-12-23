@@ -35,7 +35,7 @@
 <circle cx="250.8" cy="295.25" r="7" fill="#4c8dd6"/>
 <text x="238.8" y="300.25" text-anchor="end">Granite 4.0 350M</text>
 <circle cx="679.6" cy="139.45000000000005" r="7" fill="#bc4c00"/>
-<text x="667.6" y="144.45000000000005" text-anchor="end">Jev 1.14 (paid cloud)</text>
+<text x="667.6" y="144.45000000000005" text-anchor="end">Jev 1.14</text>
 <circle cx="345.2" cy="350.6" r="7" fill="#4c8dd6"/>
 <text x="357.2" y="355.6" text-anchor="start">SWE-Pruner</text>
 <circle cx="609.2" cy="330.1" r="7" fill="#4c8dd6"/>
