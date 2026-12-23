@@ -1,0 +1,21 @@
+{
+  "repo": "https://github.com/SpeedHQ/RaceIQ",
+  "tasks": {
+    "fuel": {
+      "fix": "ee75ad9f6",
+      "prompt": "The lap insight for fuel consumption (id `mech-fuel`) is wrong for iRacing: it always formats fuel used as a percentage, but iRacing reports fuel in litres, so 1.5 litres shows as 150.0%. For games whose fuel packets are in litres, show for example `Used 1.50 L — ~25.7 laps remaining`. Games that report a fuel fraction must keep the current text, for example `Used 5.0% — ~15.0 laps remaining`."
+    },
+    "glitch": {
+      "fix": "bfdc2e13d",
+      "prompt": "In the native iRacing lap detector, the SDK sometimes publishes a single zeroed frame between otherwise contiguous packets. That one frame currently looks like a lap change, so an invalid '0 -> N' ghost lap gets recorded. Fix it: an unexpected lap number (one that is neither the current lap nor the next one) must persist for two consecutive packets before the restart/rewind/skip handling runs; if the source returns to another lap number on the next packet, drop the glitch packet and process the new one normally. Expose the pending lap number in the detector's debug state as `iracingPendingUnexpectedLap` (null when there is none). Detection behaviour changes, so bump the exported iRacing lap detector ID from v2 to v3."
+    },
+    "lockup": {
+      "fix": "43a02faa8",
+      "prompt": "Lap analysis shows bogus wheel lock-up insights for iRacing laps. iRacing does not provide wheel rotation data (its game definition marks wheel rotation as unavailable), so tyre lock-up insights (`tire-lockup-*`) and the brake traction loss insight (`driving-brake-traction-loss`) must be left out for games where wheel rotation is unavailable. Other games must keep both."
+    },
+    "pit": {
+      "fix": "8c43eb175",
+      "prompt": "In the race results timeline, a pit stop whose service type is `unknown` is labelled \"Unknown\". It should be labelled \"Pit\". Other service types keep their current capitalised label. Export the function that formats the service label as `formatService`."
+    }
+  }
+}

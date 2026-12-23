@@ -1,0 +1,10 @@
+{
+	"name": "omp-local-spotlight",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"omp": {
+		"description": "Rank tool output with a local model instead of Stencil Cloud",
+		"extensions": ["./index.ts"]
+	}
+}
