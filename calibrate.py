@@ -1,6 +1,6 @@
 """Pick retrieval heads on labelled tool output, then compare with baselines on held-out output.
 
-usage: calibrate.py [granite-1B|granite-350M|1.7B|0.6B|coder-1.5B|coder-0.5B]    (granite-1B rewrites heads.json, which the server uses)
+usage: calibrate.py [granite-1B|3.5-0.8B|3.5-2B|granite-350M|1.7B|0.6B|coder-1.5B|coder-0.5B]    (the first two rewrite the heads the server uses)
 """
 
 import ast
@@ -16,8 +16,8 @@ import time
 
 import torch
 
-from model import MODEL, REVISION, fetch
-from scorer import BLANK_PROBE, HEADS_FILE, KINDS, MODES, PROBE, Scorer, combine
+from model import MODELS, fetch
+from scorer import BLANK_PROBE, KINDS, MODES, PROBE, Scorer, combine
 
 STDLIB = pathlib.Path(sysconfig.get_paths()["stdlib"])
 CALIBRATION_MODULES = "argparse ast calendar cgi configparser copy csv datetime difflib doctest ftplib gettext gzip heapq imaplib inspect locale mailbox nntplib optparse pdb pickle".split()
@@ -25,7 +25,9 @@ HELDOUT_MODULES = "platform plistlib poplib pprint pydoc random sched shutil smt
 WINDOW = 300
 RESULTS = pathlib.Path(__file__).parent / "bench" / "results"
 SIZES = {
-    "granite-1B": (MODEL, REVISION, HEADS_FILE),
+    "granite-1B": MODELS["granite-4.0-1b"],
+    "3.5-0.8B": MODELS["qwen3.5-0.8b"],
+    "3.5-2B": ("Qwen/Qwen3.5-2B-Base", "b1485b2fa6dfa1287294f269f5fb618e03d52d7c", RESULTS / "heads-3.5-2B.json"),
     "1.7B": ("Qwen/Qwen3-1.7B-Base", "ea980cb0a6c2ae4b936e82123acc929f1cec04c1", RESULTS / "heads-1.7B.json"),
     "0.6B": ("Qwen/Qwen3-0.6B-Base", "da87bfb608c14b7cf20ba1ce41287e8de496c0cd", RESULTS / "heads-0.6B.json"),
     "coder-1.5B": ("Qwen/Qwen2.5-Coder-1.5B", "df3ce67c0e24480f20468b6ef2894622d69eb73b", RESULTS / "heads-coder-1.5B.json"),
@@ -153,8 +155,8 @@ def bm25(lines, question):
 
 
 def calibrate(calibration, folder, heads_file):
-    scorer = Scorer(all_layers=True, folder=folder)
-    total = len(scorer.model.layers)
+    scorer = Scorer(folder)
+    total = scorer.depth
 
     per_head = {}
     cached = []
@@ -215,12 +217,12 @@ def saved_at_90(groups):
 def main():
     size = sys.argv[1] if len(sys.argv) > 1 else "granite-1B"
     model, revision, heads_file = SIZES[size]
-    folder = fetch(model=model, revision=revision)
+    folder = fetch(model, revision)
     rng = random.Random(7)
     calibration = samples(CALIBRATION_MODULES, CALIBRATION_FAILURES, rng)
     heldout = samples(HELDOUT_MODULES, HELDOUT_FAILURES, rng)
     calibrate(calibration, folder, heads_file)
-    scorer = Scorer(folder=folder, heads_file=heads_file)
+    scorer = Scorer(folder, heads_file)
     scorer.score(heldout[0][1], [PROBE])
     torch.cuda.reset_peak_memory_stats()
     results, times, sizes, needed = {}, [], [], {}

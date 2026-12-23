@@ -15,12 +15,12 @@ omp can trim long tool output (files, logs, search results) down to the lines th
 What this does not cover:
 
 - Your main model still receives your prompts and the trimmed tool output. Use a local model as well if nothing may leave your machine.
-- The first start downloads Python packages and [Granite 4.0 1B Base](https://huggingface.co/ibm-granite/granite-4.0-1b-base). No tool output is sent. The model version is fixed, so later starts load it from disk without contacting Hugging Face.
+- The first start downloads Python packages and the model you chose: [Granite 4.0 1B Base](https://huggingface.co/ibm-granite/granite-4.0-1b-base) or [Qwen3.5 0.8B Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base). No tool output is sent. The model version is fixed, so later starts load it from disk without contacting Hugging Face.
 
 ## Requirements
 
 - An NVIDIA GPU with about 4 GB of free memory, or an Apple Silicon Mac with macOS 14 or later (experimental, see [Limits](#limits)). Intel Macs are not supported
-- [uv](https://docs.astral.sh/uv/) and about 6 GB of downloads. The plugin fetches the packages and the 3.3 GB model on first start and shows the model download as a percentage in the omp status bar
+- [uv](https://docs.astral.sh/uv/) and about 6 GB of downloads. The plugin fetches the packages and the model (3.3 GB for the default) on first start and shows the model download as a percentage in the omp status bar
 - omp with a Stencil credential: omp refuses to rank without one, even for a local server
 
 Developed and tested only on Windows 11 with an RTX 3080 Ti and omp 19.8.11.
@@ -61,6 +61,21 @@ Start a new omp session, then turn on **Local Spotlight Ranking** at the top of 
 /local-spotlight-ranking status
 ```
 
+### Choose the model
+
+Pick one under **Local Spotlight Ranking: Model** in `/settings` → **Tools**, or run `/local-spotlight-ranking granite-4.0-1b` or `/local-spotlight-ranking qwen3.5-0.8b`.
+
+| | Granite 4.0 1B (default) | Qwen3.5 0.8B |
+|---|---|---|
+| Finds a function | 81% | 68% |
+| Finds one line | 93% | 79% |
+| Finds the error in a log | 100% | 100% |
+| Median time | 268 ms | 243 ms |
+| Download | 3.3 GB | 1.7 GB |
+| GPU memory | 3.4 GB | 2.0 GB |
+
+Take Granite unless GPU memory is tight. In omp the two could not be told apart: see [the benchmarks](#omp-with-ranking-on-and-off). Changing the model restarts the server, and all sessions share the one chosen last.
+
 All sessions share one server. It starts when needed and exits after 30 minutes without a request.
 
 ### Use a faster machine on your network
@@ -70,6 +85,8 @@ On that machine, clone this repository and run:
 ```sh
 uv run server.py --host 0.0.0.0
 ```
+
+Add `--model qwen3.5-0.8b` to use the smaller model there. That machine's own choice applies while it answers.
 
 Allow port 8791 through its firewall for your private network. Then, on your PC, set **Local Spotlight Ranking: Preferred Server** in `/settings` → **Tools** to its address, for example `192.168.1.20`. A full `http://` or `https://` URL also works.
 
@@ -88,7 +105,7 @@ omp config set spotlight.url http://127.0.0.1:8791/v1/spotlight
 
 ## How it works
 
-The server reads the output with the first 33 of 40 layers of Granite 4.0 1B, followed by the question omp is asking. It generates no text. Four attention heads show which lines the model looks back at, and those lines score highest. `calibrate.py` picked the heads on separate samples.
+The server reads the output with the first 33 of 40 layers of Granite 4.0 1B (or 16 of 24 of Qwen3.5 0.8B), followed by the question omp is asking. It generates no text. Four attention heads (one for Qwen) show which lines the model looks back at, and those lines score highest. `calibrate.py` picked the heads on separate samples.
 
 ## Benchmarks
 
@@ -106,7 +123,7 @@ Median 268 ms, slowest 475 ms, peak GPU memory 3.4 GB, on an RTX 3080 Ti.
 
 **Method.** Function and single-line samples are 300-line windows of Python standard library code. The question is the function's docstring or a line's comment, which is removed from the text. Log samples are generated noise with a real-looking error planted inside. The heads were chosen on different modules and different errors from the ones tested. Python's standard library is probably in the model's training data, and the logs are synthetic, so expect lower scores on your own code.
 
-Reproduce with `uv run calibrate.py`. This also rewrites `heads.json`.
+Reproduce with `uv run calibrate.py`. This also rewrites `heads-granite-4.0-1b.json`.
 
 **Compared with a cloud chat model.** On the same samples, asking `subq-savant-1.4-free` at low effort to pick the lines scored 90% (function), 84% (one line) and 100% (log). It took a median of 3.4 s and up to 47.9 s, against omp's 5-second limit. `eval_chat.py` runs this comparison and sends the samples to OpenCode; its [saved answers](bench/results/savant-low.json) are included.
 
@@ -135,7 +152,7 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 "Start and end" is a simple cut, not omp's own rules. Timings come from more than one session on the same GPU. Redraw the charts with `uv run bench/charts.py`. The log test is too easy to separate the better models. Heads were chosen the same way for each model. Reproduce with, for example, `uv run calibrate.py 1.7B`.
 
-**Qwen3.5.** `calibrate.py` cannot run it: Qwen3.5 stores its state differently, so it was tested with a modified scorer that is not in this repository. Its times are not its best, because the optional `flash-linear-attention` and `causal_conv1d` libraries were not installed. Only one in four of its layers has the full attention that ranking needs, which probably explains its lower scores.
+**Qwen3.5.** Its times are not its best, because the optional `flash-linear-attention` and `causal_conv1d` libraries were not installed. Only one in four of its layers has the full attention that ranking needs, which probably explains its lower scores.
 
 ### omp with ranking on and off
 
@@ -193,10 +210,10 @@ uv run smoke.py         # real model, needs the server running
 
 - **Sharing the GPU makes ranking slow.** A game or another model can push it past omp's 5-second limit, and omp then trims without ranking. The server also slows the other program, so while gaming use a [preferred server](#use-a-faster-machine-on-your-network) or turn it off, which switches to Stencil if Spotlight Experiment is on.
 - **Macs are experimental.** The server and ranking ran on a small Apple Silicon test machine from GitHub, but about 3,000 tokens took 7.3 seconds there with the earlier Qwen3 1.7B, which is past the same limit. Granite has not been measured on a Mac and is slower than that model on an NVIDIA GPU. Faster Macs have not been measured, and the plugin has not been tried inside omp on a Mac. If yours is too slow, use a [preferred server](#use-a-faster-machine-on-your-network) with an NVIDIA GPU.
-- **Very long outputs** (3,000 log lines, about 44,000 tokens) take almost 5 seconds, which is right at that limit.
+- **Very long outputs** are right at that limit: 3,000 log lines took 4.8 seconds with Granite and 5.1 with Qwen3.5 0.8B.
 - **Ranking can miss.** In the function test it dropped about a fifth of the relevant lines.
 - **The settings row uses an omp internal**, so an omp update could hide it or stop the plugin from loading.
 
 ## Licence
 
-[MIT](LICENSE). Granite 4.0 1B Base is downloaded separately under its own licence.
+[MIT](LICENSE). The models are downloaded separately under their own licences.

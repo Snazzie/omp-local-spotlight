@@ -18,6 +18,8 @@ const PYTHON = path.join(import.meta.dir, ".venv", ...(process.platform === "win
 const LOG = path.join(os.homedir(), ".omp", "agent", "local-spotlight.log");
 const SETTING = "local-spotlight-ranking.enabled";
 const PREFERRED_SETTING = "local-spotlight-ranking.preferredUrl";
+const MODEL_SETTING = "local-spotlight-ranking.model";
+const MODELS = ["granite-4.0-1b", "qwen3.5-0.8b"];
 
 /** Extensions load again on reload and in subagents, and a second registration throws. */
 const cfgEnabled =
@@ -30,7 +32,7 @@ const cfgEnabled =
 			tab: "tools",
 			label: "Local Spotlight Ranking",
 			description:
-				"Rank tool output with a local Granite model instead of Stencil Cloud. All sessions share one server, which holds about 3 GB of GPU memory. Off, omp's Spotlight sends tool output to Stencil Cloud if Spotlight Experiment is on",
+				"Rank tool output with a local model instead of Stencil Cloud. All sessions share one server, which holds 2 to 3.5 GB of GPU memory. Off, omp's Spotlight sends tool output to Stencil Cloud if Spotlight Experiment is on",
 		},
 	});
 
@@ -47,12 +49,30 @@ const cfgPreferred =
 				"Address of a faster machine on your network running this plugin's server, such as 192.168.1.20. This PC does the ranking when it does not answer. Plain http sends tool output unencrypted, so use it only on a network you trust. Empty uses this PC",
 		},
 	});
+
+const cfgModel =
+	lookup(MODEL_SETTING) ??
+	register({
+		id: MODEL_SETTING,
+		type: "enum",
+		values: MODELS,
+		default: MODELS[0],
+		ui: {
+			tab: "tools",
+			label: "Local Spotlight Ranking: Model",
+			description: "Model that ranks tool output. Changing it restarts the server and downloads the model the first time",
+			options: [
+				{ value: "granite-4.0-1b", label: "Granite 4.0 1B", description: "Finds the relevant lines most often; 3.3 GB download, 3.4 GB of GPU memory" },
+				{ value: "qwen3.5-0.8b", label: "Qwen3.5 0.8B", description: "Misses more lines; 1.7 GB download, 2 GB of GPU memory" },
+			],
+		},
+	});
 const cfgSpotlightUrl = lookup("spotlight.url")!;
 const cfgSpotlight = lookup("spotlight.experiment.enabled")!;
 
 /** omp's settings panel draws this cached list, which only collects built-in settings. */
 const panelSettings = orderedSettings();
-for (const setting of [cfgEnabled, cfgPreferred]) if (!panelSettings.includes(setting)) panelSettings.push(setting);
+for (const setting of [cfgEnabled, cfgModel, cfgPreferred]) if (!panelSettings.includes(setting)) panelSettings.push(setting);
 
 let starting: Promise<void> | undefined;
 let applied: string | undefined;
@@ -60,6 +80,13 @@ let applied: string | undefined;
 let generation = 0;
 /** The preferred machine that answered last, when there is one. */
 let servedBy: string | null = null;
+/** The model the running server was started with; absent from servers before the choice existed. */
+let runningModel: string | null = null;
+/**
+ * The server is replaced only when this session just started or changed the setting. Checking every
+ * turn would let two sessions with different settings keep restarting each other's server.
+ */
+let modelUnchecked = true;
 let mode: "local" | "stencil" | "off" = "off";
 let waitsForNextSession = false;
 
@@ -93,6 +120,7 @@ async function serverState(): Promise<string | undefined> {
 	try {
 		const response = await fetch(URL, { signal: AbortSignal.timeout(2_000) });
 		servedBy = response.headers.get("x-served-by");
+		runningModel = response.headers.get("x-model");
 		return response.status === 204 ? "ready" : (await response.json()).error;
 	} catch {
 		return undefined;
@@ -120,10 +148,17 @@ async function sendPreferred(preferred: string): Promise<void> {
 	if (response?.status === 400) throw new Error((await response.json()).message);
 }
 
-async function launch(preferred: string, show: (detail: string) => void): Promise<void> {
+async function launch({ preferred, model }: Choice, mayReplace: boolean, show: (detail: string) => void): Promise<void> {
 	const mine = generation;
-	await sendPreferred(preferred);
-	const found = await serverState();
+	let found = await serverState();
+	if (found && mayReplace && runningModel !== model) {
+		await stop();
+		found = await serverState();
+	}
+	if (found) {
+		await sendPreferred(preferred);
+		found = await serverState();
+	}
 	if (found === "ready") return;
 	if (found) return waitUntilReady(mine, show);
 	if (!fs.existsSync(PYTHON)) {
@@ -134,7 +169,7 @@ async function launch(preferred: string, show: (detail: string) => void): Promis
 	if (mine !== generation) return;
 	show("loading");
 	fs.writeFileSync(LOG, "");
-	const { child, exited } = run(PYTHON, ["server.py", ...(preferred ? [`--prefer=${preferred}`] : [])], true);
+	const { child, exited } = run(PYTHON, ["server.py", `--model=${model}`, ...(preferred ? [`--prefer=${preferred}`] : [])], true);
 	child.unref();
 	let exit: number | string | undefined;
 	void exited.then(result => {
@@ -168,10 +203,12 @@ async function waitUntilReady(
 	throw new Error(`local server was not ready in time; see ${LOG}`);
 }
 
-function start(preferred: string, ctx: ExtensionContext): Promise<void> {
+function start(chosen: Choice, ctx: ExtensionContext): Promise<void> {
 	const show = (detail?: string) => ctx.hasUI && ctx.ui.setStatus(STATUS, label(detail));
 	const mine = generation;
-	starting ??= launch(preferred, show).finally(() => {
+	const mayReplace = ctx.hasUI && modelUnchecked;
+	if (!starting && ctx.hasUI) modelUnchecked = false;
+	starting ??= launch(chosen, mayReplace, show).finally(() => {
 		if (mine === generation) starting = undefined;
 	});
 	return starting.then(
@@ -198,14 +235,18 @@ async function stop(): Promise<void> {
 function choice(settings: Settings) {
 	const on = cfgEnabled.get(settings) === true;
 	const preferred = String(cfgPreferred.get(settings) ?? "").trim();
-	return { on, preferred, key: on ? `local ${preferred}` : "stencil" };
+	const model = String(cfgModel.get(settings));
+	return { on, preferred, model, key: on ? `local ${model} ${preferred}` : "stencil" };
 }
+type Choice = ReturnType<typeof choice>;
 
 async function apply(settings: Settings, ctx: ExtensionContext): Promise<void> {
-	const { on, preferred, key } = choice(settings);
+	const chosen = choice(settings);
+	const { on, key } = chosen;
 	applyEnvironment(on, settings);
 	if (key !== applied) {
 		applied = key;
+		modelUnchecked = true;
 		generation++;
 		starting = undefined;
 		if (!on) await stop();
@@ -216,7 +257,7 @@ async function apply(settings: Settings, ctx: ExtensionContext): Promise<void> {
 			ctx.ui.notify("Restart omp to use this ranking. Until then this session ranks nothing.", "info");
 		}
 	}
-	if (on) void start(preferred, ctx);
+	if (on) void start(chosen, ctx);
 	else if (ctx.hasUI) ctx.ui.setStatus(STATUS, label());
 }
 
@@ -236,27 +277,31 @@ export default function localSpotlightRanking(pi: ExtensionAPI): void {
 
 	pi.on("session_start", (_event, ctx) => {
 		stopListening();
-		if (ctx.hasUI) unlisten = [cfgEnabled, cfgPreferred].map(setting => setting.listen(settings, () => apply(settings, ctx)));
+		if (ctx.hasUI) unlisten = [cfgEnabled, cfgModel, cfgPreferred].map(setting => setting.listen(settings, () => apply(settings, ctx)));
 		void apply(settings, ctx);
 	});
 	pi.on("session_shutdown", stopListening);
 	pi.on("turn_start", (_event, ctx) => void apply(settings, ctx));
 
 	pi.registerCommand("local-spotlight-ranking", {
-		description: "Rank tool output with a local model: on, off or status",
+		description: "Rank tool output with a local model: on, off, status or a model name",
 		getArgumentCompletions: prefix =>
-			["on", "off", "status"].filter(value => value.startsWith(prefix)).map(value => ({ value, label: value })),
+			["on", "off", "status", ...MODELS].filter(value => value.startsWith(prefix)).map(value => ({ value, label: value })),
 		handler: async (args, ctx) => {
 			const action = args.trim().toLowerCase() || "status";
 			if (action === "on" || action === "off") {
 				cfgEnabled.set(settings, action === "on");
 				await apply(settings, ctx);
 				ctx.ui.notify(`Local Spotlight Ranking ${isOn() ? "on" : "off"}.`, "info");
+			} else if (MODELS.includes(action)) {
+				cfgModel.set(settings, action);
+				await apply(settings, ctx);
+				ctx.ui.notify(`Local Spotlight Ranking model: ${action}${isOn() ? "" : " (ranking is off)"}.`, "info");
 			} else if (action === "status") {
 				const server = (await serverState()) ?? "not running";
-				ctx.ui.notify(`Local Spotlight Ranking is ${isOn() ? "on" : "off"}; server ${server}${servedBy ? ` via ${servedBy}` : ""}.`, "info");
+				ctx.ui.notify(`Local Spotlight Ranking is ${isOn() ? "on" : "off"} with ${cfgModel.get(settings)}; server ${server}${runningModel ? ` (${runningModel})` : ""}${servedBy ? ` via ${servedBy}` : ""}.`, "info");
 			} else {
-				ctx.ui.notify("Usage: /local-spotlight-ranking on|off|status", "warning");
+				ctx.ui.notify(`Usage: /local-spotlight-ranking on|off|status|${MODELS.join("|")}`, "warning");
 			}
 		},
 	});

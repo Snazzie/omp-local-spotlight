@@ -1,13 +1,10 @@
+import copy
 import json
-import pathlib
 
 import torch
 import torch.nn.functional as F
 from transformers import AttentionInterface, AutoModelForCausalLM, AutoTokenizer, DynamicCache
 
-from model import MODEL, fetch
-
-HEADS_FILE = pathlib.Path(__file__).with_name("heads.json")
 KINDS = ("last_sum", "last_max", "mean_sum", "mean_max")
 MAX_ITEM_TOKENS = 256
 WINDOW_TOKENS = 8000
@@ -55,20 +52,25 @@ AttentionInterface.register("reading", reading_attention)
 
 
 class Scorer:
-    def __init__(self, all_layers=False, report=lambda text: None, folder=None, heads_file=HEADS_FILE):
+    def __init__(self, folder, heads_file=None):
+        """Without a heads file every layer runs, which calibration needs."""
         self.device = torch.accelerator.current_accelerator(check_available=True)
         if self.device is None:
             raise SystemExit("no supported GPU: needs an NVIDIA GPU or an Apple Silicon Mac")
-        folder = folder or fetch(report)
         self.tokenizer = AutoTokenizer.from_pretrained(folder)
         model = AutoModelForCausalLM.from_pretrained(folder, dtype=torch.bfloat16, attn_implementation="reading")
         self.model = model.model
-        if not all_layers:
+        kinds = getattr(self.model.config, "layer_types", None) or ["full_attention"] * len(self.model.layers)
+        # Heads are numbered by attention layer. Qwen3.5 has other layers in between, which attend to nothing.
+        attending = [i for i, kind in enumerate(kinds) if kind != "linear_attention"]
+        self.recurrent = len(attending) < len(kinds)
+        self.depth = len(attending)
+        if heads_file:
             chosen = json.loads(heads_file.read_text())
             self.kind = KINDS.index(chosen["kind"])
             self.mode = chosen["mode"]
             self.layers, self.heads = map(list, zip(*chosen["heads"]))
-            self.model.layers = self.model.layers[: max(self.layers) + 1]
+            self.model.layers = self.model.layers[: attending[max(self.layers)] + 1]
             self.model.config.num_hidden_layers = len(self.model.layers)
         self.model.to(self.device).eval()
 
@@ -84,17 +86,20 @@ class Scorer:
         Probe.doc_start = len(head)
         Probe.line_of_token = torch.tensor([i for i, row in enumerate(rows) for _ in row], device=self.device)
         Probe.lines = len(items)
-        cache = DynamicCache()
+        cache = DynamicCache(config=self.model.config) if self.recurrent else DynamicCache()
         self.model(input_ids=torch.tensor([prefix], device=self.device), cache=cache, use_cache=True)
         read, found = len(prefix), []
         for tail in self.encode(["\n" + probe for probe in probes]):
             Probe.layers = []
             Probe.active = True
+            # A recurrent layer's state cannot be rewound, so each probe reads from its own copy.
+            branch = copy.deepcopy(cache) if self.recurrent else cache
             try:
-                self.model(input_ids=torch.tensor([tail], device=self.device), cache=cache, use_cache=True)
+                self.model(input_ids=torch.tensor([tail], device=self.device), cache=branch, use_cache=True)
             finally:
                 Probe.active = False
-            cache.crop(-len(tail))
+            if not self.recurrent:
+                cache.crop(-len(tail))
             read += len(tail)
             found.append(torch.stack(Probe.layers))
         return found, read

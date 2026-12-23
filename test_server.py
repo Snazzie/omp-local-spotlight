@@ -20,10 +20,8 @@ reported = threading.Event()
 
 
 class StubScorer:
-    def __init__(self, report):
-        report("downloading model 42%")
-        reported.set()
-        load.wait()
+    def __init__(self, folder, heads_file):
+        assert (folder, heads_file) == ("folder of stub", "stub heads")
 
     def score(self, items, probes, context=""):
         if items[0] == "slow":
@@ -31,8 +29,15 @@ class StubScorer:
         return [[1.0] * len(items) for _ in probes], len(items)
 
 
+def stub_fetch(name, revision, report):
+    report("downloading model 42%")
+    reported.set()
+    load.wait()
+    return f"folder of {name}"
+
+
 sys.modules["scorer"] = types.SimpleNamespace(Scorer=StubScorer)
-sys.modules["model"] = types.SimpleNamespace(MODEL="stub", fetch=lambda report: None)
+sys.modules["model"] = types.SimpleNamespace(MODELS={"small": types.SimpleNamespace(name="stub", revision="1", heads="stub heads")}, fetch=stub_fetch)
 
 
 class OtherMachine(BaseHTTPRequestHandler):
@@ -80,7 +85,7 @@ def ask(item):
 class ServerTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        threading.Thread(target=server.main, daemon=True).start()
+        threading.Thread(target=server.main, args=("small",), daemon=True).start()
         reported.wait()
         for _ in range(50):
             try:
@@ -100,12 +105,16 @@ class ServerTest(unittest.TestCase):
         status, body = ask("a line")
         self.assertEqual((status, json.loads(body)["answers"]), (200, {"q": {"scores": [1.0]}}))
 
+    def test_says_which_model_was_chosen(self):
+        with urllib.request.urlopen(URL) as response:
+            self.assertEqual(response.headers["X-Model"], "small")
+
     def test_rejects_malformed_request(self):
         self.assertEqual(send(b"not json")[0], 400)
 
     def test_second_server_refuses_to_start(self):
         with self.assertRaises(SystemExit):
-            server.main()
+            server.main("small")
 
     def test_drops_request_queued_past_the_limit_then_recovers(self):
         slow = []

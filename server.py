@@ -65,7 +65,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def busy(self):
-        self.reply(503, {"error": self.server.progress}, {"Retry-After": "2"})
+        self.reply(503, {"error": self.server.progress}, {"Retry-After": "2", "X-Model": self.server.choice})
 
     def preferred(self):
         """None for a forwarded request, so two servers never pass one back and forth."""
@@ -82,12 +82,14 @@ class Handler(BaseHTTPRequestHandler):
         preferred = self.preferred()
         if preferred and preferred.up():
             self.send_response(204)
+            self.send_header("X-Model", self.server.choice)
             self.send_header("X-Served-By", preferred.host)
             return self.end_headers()
         self.server.need_model.set()
         if self.server.scorer is None:
             return self.busy()
         self.send_response(204)
+        self.send_header("X-Model", self.server.choice)
         self.end_headers()
 
     def do_POST(self):
@@ -146,6 +148,7 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
     scorer = None
     model = None
+    choice = None
     progress = "loading"
     preferred = None
     shared = False
@@ -166,11 +169,12 @@ class Server(ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
-def main(host="127.0.0.1", prefer=None):
+def main(model, host="127.0.0.1", prefer=None):
     try:
         server = Server((host, PORT), Handler)
     except OSError:
         sys.exit(f"port {PORT} is taken: already running")
+    server.choice = model
     server.gpu = threading.Lock()
     server.need_model = threading.Event()
     server.shared = host != "127.0.0.1"
@@ -179,9 +183,10 @@ def main(host="127.0.0.1", prefer=None):
     if not prefer:
         server.need_model.set()
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    from model import MODEL, fetch
+    from model import MODELS, fetch
 
-    fetch(server.report)
+    chosen = MODELS[model]
+    folder = fetch(chosen.name, chosen.revision, server.report)
     # The preferred machine may do all the work, so GPU memory is taken only when this one has to.
     while not server.need_model.wait(30):
         if server.idle():
@@ -189,8 +194,8 @@ def main(host="127.0.0.1", prefer=None):
     # Imported only once the port is ours, so a duplicate launch exits before loading torch.
     from scorer import Scorer
 
-    scorer = Scorer(report=server.report)
-    server.model = MODEL
+    scorer = Scorer(folder, chosen.heads)
+    server.model = chosen.name
     scorer.score(["warm", "up"], ["ready?"])
     server.last_used = time.monotonic()
     server.scorer = scorer
@@ -200,7 +205,10 @@ def main(host="127.0.0.1", prefer=None):
 
 
 if __name__ == "__main__":
+    from model import DEFAULT, MODELS
+
     options = argparse.ArgumentParser()
+    options.add_argument("--model", choices=MODELS, default=DEFAULT)
     options.add_argument("--host", default="127.0.0.1", help="0.0.0.0 serves other machines and never exits when idle")
     options.add_argument("--prefer", help="address of a server to use while it answers")
     main(**vars(options.parse_args()))
