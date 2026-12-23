@@ -56,6 +56,9 @@ AttentionInterface.register("reading", reading_attention)
 
 class Scorer:
     def __init__(self, all_layers=False, report=lambda text: None):
+        self.device = torch.accelerator.current_accelerator(check_available=True)
+        if self.device is None:
+            raise SystemExit("no supported GPU: needs an NVIDIA GPU or an Apple Silicon Mac")
         folder = fetch(report)
         self.tokenizer = AutoTokenizer.from_pretrained(folder)
         model = AutoModelForCausalLM.from_pretrained(folder, dtype=torch.bfloat16, attn_implementation="reading")
@@ -67,7 +70,7 @@ class Scorer:
             self.layers, self.heads = map(list, zip(*chosen["heads"]))
             self.model.layers = self.model.layers[: max(self.layers) + 1]
             self.model.config.num_hidden_layers = len(self.model.layers)
-        self.model.to("cuda").eval()
+        self.model.to(self.device).eval()
 
     def encode(self, texts):
         return self.tokenizer(texts, add_special_tokens=False)["input_ids"]
@@ -79,16 +82,16 @@ class Scorer:
         rows = [ids[:MAX_ITEM_TOKENS] for ids in self.encode([item + "\n" for item in items])]
         prefix = head + [token for row in rows for token in row]
         Probe.doc_start = len(head)
-        Probe.line_of_token = torch.tensor([i for i, row in enumerate(rows) for _ in row], device="cuda")
+        Probe.line_of_token = torch.tensor([i for i, row in enumerate(rows) for _ in row], device=self.device)
         Probe.lines = len(items)
         cache = DynamicCache()
-        self.model(input_ids=torch.tensor([prefix], device="cuda"), cache=cache, use_cache=True)
+        self.model(input_ids=torch.tensor([prefix], device=self.device), cache=cache, use_cache=True)
         read, found = len(prefix), []
         for tail in self.encode(["\n" + probe for probe in probes]):
             Probe.layers = []
             Probe.active = True
             try:
-                self.model(input_ids=torch.tensor([tail], device="cuda"), cache=cache, use_cache=True)
+                self.model(input_ids=torch.tensor([tail], device=self.device), cache=cache, use_cache=True)
             finally:
                 Probe.active = False
             cache.crop(-len(tail))

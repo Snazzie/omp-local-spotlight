@@ -30,7 +30,7 @@ const cfgEnabled =
 			tab: "tools",
 			label: "Local Spotlight Ranking",
 			description:
-				"Rank tool output with a local Qwen model instead of Stencil Cloud. All sessions share one server, which holds about 3 GB of NVIDIA GPU memory. Off, omp's Spotlight sends tool output to Stencil Cloud if Spotlight Experiment is on",
+				"Rank tool output with a local Qwen model instead of Stencil Cloud. All sessions share one server, which holds about 3 GB of GPU memory. Off, omp's Spotlight sends tool output to Stencil Cloud if Spotlight Experiment is on",
 		},
 	});
 

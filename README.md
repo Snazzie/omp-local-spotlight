@@ -19,7 +19,7 @@ What this does not cover:
 
 ## Requirements
 
-- An NVIDIA GPU with about 4 GB of free memory
+- An NVIDIA GPU with about 4 GB of free memory, or an Apple Silicon Mac with macOS 14 or later (experimental, see [Limits](#limits)). Intel Macs are not supported
 - [uv](https://docs.astral.sh/uv/) and about 6 GB of downloads. The plugin fetches the packages and the 3.4 GB model on first start and shows the model download as a percentage in the omp status bar
 - omp with a Stencil credential: omp refuses to rank without one, even for a local server
 
@@ -35,7 +35,7 @@ Paste this into omp:
 Install the omp plugin from https://github.com/Snazzie/omp-local-spotlight-ranking for me.
 
 1. Read the Requirements and Privacy sections of its README.
-2. Check that this PC has an NVIDIA GPU with about 4 GB of free memory (nvidia-smi), about 10 GB of free disk space, and uv. If the GPU or disk space is missing, stop and tell me. If uv is missing, ask me before installing it from https://docs.astral.sh/uv/.
+2. Check that this computer has an NVIDIA GPU with about 4 GB of free memory (nvidia-smi) or is an Apple Silicon Mac, and that it has about 10 GB of free disk space and uv. If the GPU or disk space is missing, stop and tell me. If uv is missing, ask me before installing it from https://docs.astral.sh/uv/.
 3. Run: omp plugin install github:Snazzie/omp-local-spotlight-ranking
 4. Run: omp plugin doctor, and report any error for this plugin.
 
@@ -173,6 +173,7 @@ uv run smoke.py         # real model, needs the server running
 ## Limits
 
 - **Sharing the GPU makes ranking slow.** A game or another model can push it past omp's 5-second limit, and omp then trims without ranking. The server also slows the other program, so while gaming use a [preferred server](#use-a-faster-machine-on-your-network) or turn it off, which switches to Stencil if Spotlight Experiment is on.
+- **Macs are experimental.** The server and ranking ran on a small Apple Silicon test machine from GitHub, but about 3,000 tokens took 7.3 seconds there, which is past the same limit. Faster Macs have not been measured, and the plugin has not been tried inside omp on a Mac. If yours is too slow, use a [preferred server](#use-a-faster-machine-on-your-network) with an NVIDIA GPU.
 - **Very long outputs** (around 70,000 tokens) take 6 to 7 seconds, which is also past that limit.
 - **Ranking can miss.** In the function test it dropped about a quarter of the relevant lines.
 - **The settings row uses an omp internal**, so an omp update could hide it or stop the plugin from loading.
