@@ -129,7 +129,7 @@ def main():
     runs = load("omp-runs")
     names = MODELS | {"none": "Trimming, no ranking"}
     arms = {row["arm"] for row in runs} - {"no-spotlight"}
-    for name, field, title in (("tokens", "tokens", "Change in total tokens"), ("calls", "model_calls", "Change in model calls")):
+    for name, field, title in (("tokens-vs-no-spotlight", "tokens", "Change in total tokens"), ("calls-vs-no-spotlight", "model_calls", "Change in model calls")):
         rows = sorted(((names[key], change(runs, key, field), NO_MODEL if key == "none" else colour(key)) for key in arms), key=lambda row: row[1])
         changes(name, f"{title} against no Spotlight", "omp totals over 20 runs each. Thin lines are the likely range. Left is better.", rows)
 

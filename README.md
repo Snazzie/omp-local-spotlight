@@ -168,9 +168,9 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 Does Spotlight make omp use fewer tokens or model calls? The baseline is Spotlight fully off: no trimming and no ranking. "Trimming, no ranking" means omp picks the lines by its own rules. The other rows trim with a model choosing the lines. Each row is 20 runs: 4 bugs, 5 times each. Nothing goes to Stencil Cloud.
 
-![Change in total tokens for each setup against no Spotlight, with likely ranges](bench/charts/tokens.svg)
+![Change in total tokens for each setup against no Spotlight, with likely ranges](bench/charts/tokens-vs-no-spotlight.svg)
 
-![Change in model calls for each setup against no Spotlight, with likely ranges](bench/charts/calls.svg)
+![Change in model calls for each setup against no Spotlight, with likely ranges](bench/charts/calls-vs-no-spotlight.svg)
 
 | | Total tokens | Change | Likely range | Model calls | Change | Likely range | Bugs fixed |
 |---|---|---|---|---|---|---|---|
