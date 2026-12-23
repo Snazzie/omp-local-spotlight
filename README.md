@@ -141,6 +141,8 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 Does ranking make omp use fewer model calls or tokens? Spotlight trims tool output in every run here; "no ranking" means omp picks the lines by its own rules. Each row is 20 runs: 4 bugs, 5 times each. Nothing goes to Stencil Cloud.
 
+![Change in model calls and tokens for each model against no ranking, with likely ranges](bench/charts/omp-comparison.svg)
+
 ![Model calls in omp for each model against no ranking](bench/charts/calls.svg)
 
 ![Total tokens in omp for each model against no ranking](bench/charts/tokens.svg)
@@ -155,7 +157,11 @@ Does ranking make omp use fewer model calls or tokens? Spotlight trims tool outp
 | Qwen3 0.6B | 356 | +1% | −11% to +14% | 5.14 M | −3% | −15% to +14% | 20 of 20 |
 | Qwen3.5 2B | 369 | +4% | −9% to +19% | 5.43 M | +3% | −13% to +23% | 20 of 20 |
 
-**This does not show a saving.** Every likely range includes zero (95%, from resampling the runs of each bug), and the order does not follow ranking quality. The same bug and setup can take twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs without ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
+- **Granite 4.0 1B and Qwen3.5 0.8B came closest to a real gain,** but both ranges still include zero.
+- **Better ranking did not mean fewer calls.** Qwen3.5 0.8B ranks worse than Qwen3 1.7B on the test samples, yet made fewer calls here.
+- **The plugin uses Granite** because it ranks best on the test samples and did at least as well as most models here, not because it saves tokens.
+
+**This does not show a saving.** Every likely range includes zero (95%, from resampling the runs of each bug). The same bug and setup can take twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs without ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
 
 "No ranking" and Granite ran side by side; the other models ran afterwards, one at a time, so changes in the cloud model's behaviour over that time could also affect them. Two models from the table above were not run in omp. [Raw numbers](bench/results/omp-runs.json).
 

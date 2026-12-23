@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 406" width="760" height="406" role="img" aria-label="Change in omp against no ranking" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="406" rx="8" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" font-weight="600">Change in omp against no ranking</text>
+<text x="20" y="53" font-size="13" fill="#59636e">Dots are 20-run totals, lines are the likely range. Left is better. Every line crosses zero.</text>
+<circle cx="28" cy="76" r="6" fill="#4c8dd6"/><text x="42" y="81">Model calls</text><circle cx="142" cy="76" r="6" fill="#d1762a"/><text x="156" y="81">Tokens</text>
+<path d="M215 96V376" stroke="#d1d9e0"/>
+<text x="215" y="395" text-anchor="middle" fill="#59636e">-30%</text>
+<path d="M295 96V376" stroke="#d1d9e0"/>
+<text x="295" y="395" text-anchor="middle" fill="#59636e">-20%</text>
+<path d="M375 96V376" stroke="#d1d9e0"/>
+<text x="375" y="395" text-anchor="middle" fill="#59636e">-10%</text>
+<path d="M455 96V376" stroke="#59636e" stroke-width="2"/>
+<text x="455" y="395" text-anchor="middle" fill="#59636e">no ranking</text>
+<path d="M535 96V376" stroke="#d1d9e0"/>
+<text x="535" y="395" text-anchor="middle" fill="#59636e">+10%</text>
+<path d="M615 96V376" stroke="#d1d9e0"/>
+<text x="615" y="395" text-anchor="middle" fill="#59636e">+20%</text>
+<path d="M695 96V376" stroke="#d1d9e0"/>
+<text x="695" y="395" text-anchor="middle" fill="#59636e">+30%</text>
+<text x="195" y="124" text-anchor="end">Granite 4.0 1B (used)</text>
+<path d="M306.6 110H476.5" stroke="#4c8dd6" stroke-width="3" stroke-opacity="0.45"/><circle cx="384.9" cy="110" r="6" fill="#4c8dd6"/>
+<path d="M283.8 128H498.0" stroke="#d1762a" stroke-width="3" stroke-opacity="0.45"/><circle cx="379.9" cy="128" r="6" fill="#d1762a"/>
+<text x="195" y="170" text-anchor="end">Qwen3.5 0.8B</text>
+<path d="M318.5 156H481.6" stroke="#4c8dd6" stroke-width="3" stroke-opacity="0.45"/><circle cx="394.0" cy="156" r="6" fill="#4c8dd6"/>
+<path d="M250.5 174H461.9" stroke="#d1762a" stroke-width="3" stroke-opacity="0.45"/><circle cx="344.8" cy="174" r="6" fill="#d1762a"/>
+<text x="195" y="216" text-anchor="end">Qwen2.5-Coder 0.5B</text>
+<path d="M329.8 202H532.3" stroke="#4c8dd6" stroke-width="3" stroke-opacity="0.45"/><circle cx="423.4" cy="202" r="6" fill="#4c8dd6"/>
+<path d="M283.9 220H604.3" stroke="#d1762a" stroke-width="3" stroke-opacity="0.45"/><circle cx="429.8" cy="220" r="6" fill="#d1762a"/>
+<text x="195" y="262" text-anchor="end">Qwen3 1.7B</text>
+<path d="M346.6 248H540.5" stroke="#4c8dd6" stroke-width="3" stroke-opacity="0.45"/><circle cx="436.9" cy="248" r="6" fill="#4c8dd6"/>
+<path d="M307.2 266H590.2" stroke="#d1762a" stroke-width="3" stroke-opacity="0.45"/><circle cx="434.5" cy="266" r="6" fill="#d1762a"/>
+<text x="195" y="308" text-anchor="end">Qwen3 0.6B</text>
+<path d="M368.0 294H565.8" stroke="#4c8dd6" stroke-width="3" stroke-opacity="0.45"/><circle cx="459.5" cy="294" r="6" fill="#4c8dd6"/>
+<path d="M330.2 312H568.7" stroke="#d1762a" stroke-width="3" stroke-opacity="0.45"/><circle cx="434.4" cy="312" r="6" fill="#d1762a"/>
+<text x="195" y="354" text-anchor="end">Qwen3.5 2B</text>
+<path d="M381.5 340H608.8" stroke="#4c8dd6" stroke-width="3" stroke-opacity="0.45"/><circle cx="488.9" cy="340" r="6" fill="#4c8dd6"/>
+<path d="M344.1 358H638.1" stroke="#d1762a" stroke-width="3" stroke-opacity="0.45"/><circle cx="478.5" cy="358" r="6" fill="#d1762a"/>
+</svg>

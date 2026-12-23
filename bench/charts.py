@@ -5,6 +5,7 @@ usage: charts.py
 
 import json
 import pathlib
+import random
 import statistics
 
 HERE = pathlib.Path(__file__).parent
@@ -21,6 +22,7 @@ MODELS = {
     "granite-350M": "Granite 4.0 350M",
 }
 USED, OTHER, NO_MODEL = "#1a7f37", "#4c8dd6", "#8c959f"
+TOKENS = "#d1762a"
 LEFT, BAR_SPACE, ROW = 210, 460, 32
 
 
@@ -64,6 +66,43 @@ def scatter(name, title, note, points):
     (CHARTS / f"{name}.svg").write_text("\n".join([*out, "</svg>", ""]), encoding="utf-8", newline="\n")
 
 
+def change(runs, arm, field):
+    """Change in the total against no ranking, and its 95% range from resampling the runs of each bug."""
+    groups = {}
+    for row in runs:
+        if row["arm"] in (arm, "none"):
+            groups.setdefault((row["task"], row["arm"]), []).append(row[field])
+    total = lambda sample, which: sum(sum(values) for (_, name), values in sample.items() if name == which)
+    percent = lambda sample: 100 * (total(sample, arm) / total(sample, "none") - 1)
+    pick = random.Random(1)
+    resampled = sorted(percent({key: pick.choices(values, k=len(values)) for key, values in groups.items()}) for _ in range(5000))
+    return percent(groups), resampled[125], resampled[4875]
+
+
+def comparison(name, title, note, rows):
+    """rows: (label, change in model calls, change in tokens), each change as (value, low, high)"""
+    height = 130 + 46 * len(rows)
+    x = lambda percent: 455 + percent * 8
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 {height}" width="760" height="{height}" role="img" aria-label="{title}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">',
+        f'<rect width="760" height="{height}" rx="8" fill="#ffffff"/>',
+        f'<text x="20" y="32" font-size="17" font-weight="600">{title}</text>',
+        f'<text x="20" y="53" font-size="13" fill="#59636e">{note}</text>',
+        f'<circle cx="28" cy="76" r="6" fill="{OTHER}"/><text x="42" y="81">Model calls</text><circle cx="142" cy="76" r="6" fill="{TOKENS}"/><text x="156" y="81">Tokens</text>',
+    ]
+    for percent in range(-30, 31, 10):
+        style = 'stroke="#59636e" stroke-width="2"' if percent == 0 else 'stroke="#d1d9e0"'
+        out.append(f'<path d="M{x(percent)} 96V{height - 30}" {style}/>')
+        out.append(f'<text x="{x(percent)}" y="{height - 11}" text-anchor="middle" fill="#59636e">{f"{percent:+d}%" if percent else "no ranking"}</text>')
+    for i, (label, *changes) in enumerate(rows):
+        top = 106 + 46 * i
+        out.append(f'<text x="{LEFT - 15}" y="{top + 18}" text-anchor="end">{label}</text>')
+        for offset, fill, (value, low, high) in zip((4, 22), (OTHER, TOKENS), changes):
+            y = top + offset
+            out.append(f'<path d="M{x(low):.1f} {y}H{x(high):.1f}" stroke="{fill}" stroke-width="3" stroke-opacity="0.45"/><circle cx="{x(value):.1f}" cy="{y}" r="6" fill="{fill}"/>')
+    (CHARTS / f"{name}.svg").write_text("\n".join([*out, "</svg>", ""]), encoding="utf-8", newline="\n")
+
+
 def load(name):
     return json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8"))
 
@@ -98,6 +137,10 @@ def main():
         for key in sorted(totals, key=totals.get):
             rows.append((MODELS[key], totals[key], f"{shown(totals[key])} ({100 * (totals[key] / baseline - 1):+.0f}%)", colour(key)))
         bars(name, f"{title} in omp against no ranking", "Total of 20 runs each. Every difference here is within the noise. Lower is better.", rows, 1.2 * max(row[1] for row in rows))
+
+    arms = {row["arm"] for row in runs} - {"none"}
+    compared = sorted(((MODELS[key], change(runs, key, "model_calls"), change(runs, key, "tokens")) for key in arms), key=lambda row: row[1])
+    comparison("omp-comparison", "Change in omp against no ranking", "Dots are 20-run totals, lines are the likely range. Left is better. Every line crosses zero.", compared)
 
 
 if __name__ == "__main__":
