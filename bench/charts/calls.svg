@@ -1,26 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 308" width="760" height="308" role="img" aria-label="Model calls in omp against no ranking" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
-<rect width="760" height="308" rx="8" fill="#ffffff"/>
-<text x="20" y="32" font-size="17" font-weight="600">Model calls in omp against no ranking</text>
-<text x="20" y="53" font-size="13" fill="#59636e">Total of 20 runs each. Every difference here is within the noise. Lower is better.</text>
-<text x="200" y="87" text-anchor="end">No ranking</text>
-<rect x="210" y="70" width="367.8" height="24" rx="3" fill="#8c959f"/>
-<text x="585.8" y="87">354</text>
-<text x="200" y="119" text-anchor="end">Granite 4.0 1B (default)</text>
-<rect x="210" y="102" width="335.5" height="24" rx="3" fill="#1a7f37"/>
-<text x="553.5" y="119">323 (-9%)</text>
-<text x="200" y="151" text-anchor="end">Qwen3.5 0.8B (option)</text>
-<rect x="210" y="134" width="339.7" height="24" rx="3" fill="#4c8dd6"/>
-<text x="557.7" y="151">327 (-8%)</text>
-<text x="200" y="183" text-anchor="end">Qwen2.5-Coder 0.5B</text>
-<rect x="210" y="166" width="353.2" height="24" rx="3" fill="#4c8dd6"/>
-<text x="571.2" y="183">340 (-4%)</text>
-<text x="200" y="215" text-anchor="end">Qwen3 1.7B</text>
-<rect x="210" y="198" width="359.4" height="24" rx="3" fill="#4c8dd6"/>
-<text x="577.4" y="215">346 (-2%)</text>
-<text x="200" y="247" text-anchor="end">Qwen3 0.6B</text>
-<rect x="210" y="230" width="369.8" height="24" rx="3" fill="#4c8dd6"/>
-<text x="587.8" y="247">356 (+1%)</text>
-<text x="200" y="279" text-anchor="end">Qwen3.5 2B</text>
-<rect x="210" y="262" width="383.3" height="24" rx="3" fill="#4c8dd6"/>
-<text x="601.3" y="279">369 (+4%)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" width="760" height="346" role="img" aria-label="Change in model calls against no ranking" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="346" rx="8" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" font-weight="600">Change in model calls against no ranking</text>
+<text x="20" y="53" font-size="13" fill="#59636e">omp totals over 20 runs each. Thin lines are the likely range. Left is better; every range includes zero.</text>
+<path d="M215 70V312" stroke="#d1d9e0"/>
+<text x="215" y="333" text-anchor="middle" fill="#59636e">-30%</text>
+<path d="M295 70V312" stroke="#d1d9e0"/>
+<text x="295" y="333" text-anchor="middle" fill="#59636e">-20%</text>
+<path d="M375 70V312" stroke="#d1d9e0"/>
+<text x="375" y="333" text-anchor="middle" fill="#59636e">-10%</text>
+<path d="M455 70V312" stroke="#d1d9e0"/>
+<text x="455" y="333" text-anchor="middle" fill="#59636e">no ranking</text>
+<path d="M535 70V312" stroke="#d1d9e0"/>
+<text x="535" y="333" text-anchor="middle" fill="#59636e">+10%</text>
+<path d="M615 70V312" stroke="#d1d9e0"/>
+<text x="615" y="333" text-anchor="middle" fill="#59636e">+20%</text>
+<path d="M695 70V312" stroke="#d1d9e0"/>
+<text x="695" y="333" text-anchor="middle" fill="#59636e">+30%</text>
+<text x="195" y="94" text-anchor="end">Granite 4.0 1B (default)</text>
+<rect x="384.9" y="76" width="70.1" height="26" fill="#1a7f37"/>
+<path d="M306.6 89H476.5M306.6 84v10M476.5 84v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="94" text-anchor="end" font-weight="600">-9%</text>
+<text x="195" y="132" text-anchor="end">Qwen3.5 0.8B (option)</text>
+<rect x="394.0" y="114" width="61.0" height="26" fill="#4c8dd6"/>
+<path d="M318.5 127H481.6M318.5 122v10M481.6 122v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="132" text-anchor="end" font-weight="600">-8%</text>
+<text x="195" y="170" text-anchor="end">Qwen2.5-Coder 0.5B</text>
+<rect x="423.4" y="152" width="31.6" height="26" fill="#4c8dd6"/>
+<path d="M329.8 165H532.3M329.8 160v10M532.3 160v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="170" text-anchor="end" font-weight="600">-4%</text>
+<text x="195" y="208" text-anchor="end">Qwen3 1.7B</text>
+<rect x="436.9" y="190" width="18.1" height="26" fill="#4c8dd6"/>
+<path d="M346.6 203H540.5M346.6 198v10M540.5 198v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="208" text-anchor="end" font-weight="600">-2%</text>
+<text x="195" y="246" text-anchor="end">Qwen3 0.6B</text>
+<rect x="455.0" y="228" width="4.5" height="26" fill="#4c8dd6"/>
+<path d="M368.0 241H565.8M368.0 236v10M565.8 236v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="246" text-anchor="end" font-weight="600">+1%</text>
+<text x="195" y="284" text-anchor="end">Qwen3.5 2B</text>
+<rect x="455.0" y="266" width="33.9" height="26" fill="#4c8dd6"/>
+<path d="M381.5 279H608.8M381.5 274v10M608.8 274v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="284" text-anchor="end" font-weight="600">+4%</text>
+<path d="M455 70V312" stroke="#1f2328" stroke-width="2"/>
 </svg>

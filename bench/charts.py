@@ -22,7 +22,6 @@ MODELS = {
     "granite-350M": "Granite 4.0 350M",
 }
 USED, OTHER, NO_MODEL = "#1a7f37", "#4c8dd6", "#8c959f"
-TOKENS = "#d1762a"
 LEFT, BAR_SPACE, ROW = 210, 460, 32
 
 
@@ -79,27 +78,26 @@ def change(runs, arm, field):
     return percent(groups), resampled[125], resampled[4875]
 
 
-def comparison(name, title, note, rows):
-    """rows: (label, change in model calls, change in tokens), each change as (value, low, high)"""
-    height = 130 + 46 * len(rows)
+def changes(name, title, note, rows):
+    """rows: (label, (percent change, low, high), colour)"""
+    height = 118 + 38 * len(rows)
     x = lambda percent: 455 + percent * 8
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 {height}" width="760" height="{height}" role="img" aria-label="{title}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">',
         f'<rect width="760" height="{height}" rx="8" fill="#ffffff"/>',
         f'<text x="20" y="32" font-size="17" font-weight="600">{title}</text>',
         f'<text x="20" y="53" font-size="13" fill="#59636e">{note}</text>',
-        f'<circle cx="28" cy="76" r="6" fill="{OTHER}"/><text x="42" y="81">Model calls</text><circle cx="142" cy="76" r="6" fill="{TOKENS}"/><text x="156" y="81">Tokens</text>',
     ]
     for percent in range(-30, 31, 10):
-        style = 'stroke="#59636e" stroke-width="2"' if percent == 0 else 'stroke="#d1d9e0"'
-        out.append(f'<path d="M{x(percent)} 96V{height - 30}" {style}/>')
-        out.append(f'<text x="{x(percent)}" y="{height - 11}" text-anchor="middle" fill="#59636e">{f"{percent:+d}%" if percent else "no ranking"}</text>')
-    for i, (label, *changes) in enumerate(rows):
-        top = 106 + 46 * i
-        out.append(f'<text x="{LEFT - 15}" y="{top + 18}" text-anchor="end">{label}</text>')
-        for offset, fill, (value, low, high) in zip((4, 22), (OTHER, TOKENS), changes):
-            y = top + offset
-            out.append(f'<path d="M{x(low):.1f} {y}H{x(high):.1f}" stroke="{fill}" stroke-width="3" stroke-opacity="0.45"/><circle cx="{x(value):.1f}" cy="{y}" r="6" fill="{fill}"/>')
+        out.append(f'<path d="M{x(percent)} 70V{height - 34}" stroke="#d1d9e0"/>')
+        out.append(f'<text x="{x(percent)}" y="{height - 13}" text-anchor="middle" fill="#59636e">{f"{percent:+d}%" if percent else "no ranking"}</text>')
+    for i, (label, (value, low, high), fill) in enumerate(rows):
+        y = 76 + 38 * i
+        out.append(f'<text x="{LEFT - 15}" y="{y + 18}" text-anchor="end">{label}</text>')
+        out.append(f'<rect x="{min(x(value), x(0)):.1f}" y="{y}" width="{abs(value) * 8:.1f}" height="26" fill="{fill}"/>')
+        out.append(f'<path d="M{x(low):.1f} {y + 13}H{x(high):.1f}M{x(low):.1f} {y + 8}v10M{x(high):.1f} {y + 8}v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>')
+        out.append(f'<text x="742" y="{y + 18}" text-anchor="end" font-weight="600">{value:+.0f}%</text>')
+    out.append(f'<path d="M{x(0)} 70V{height - 34}" stroke="#1f2328" stroke-width="2"/>')
     (CHARTS / f"{name}.svg").write_text("\n".join([*out, "</svg>", ""]), encoding="utf-8", newline="\n")
 
 
@@ -127,20 +125,10 @@ def main():
     scatter("speed-saving", "Speed against text saved", "Tool output that can be cut while 90% of the relevant lines survive. Top left is best.", points)
 
     runs = load("omp-runs")
-    for name, field, title, unit in (("calls", "model_calls", "Model calls", 1), ("tokens", "tokens", "Total tokens", 1e6)):
-        totals = {}
-        for row in runs:
-            totals[row["arm"]] = totals.get(row["arm"], 0) + row[field] / unit
-        baseline = totals.pop("none")
-        shown = lambda value: f"{value:.0f}" if unit == 1 else f"{value:.2f} M"
-        rows = [("No ranking", baseline, shown(baseline), NO_MODEL)]
-        for key in sorted(totals, key=totals.get):
-            rows.append((MODELS[key], totals[key], f"{shown(totals[key])} ({100 * (totals[key] / baseline - 1):+.0f}%)", colour(key)))
-        bars(name, f"{title} in omp against no ranking", "Total of 20 runs each. Every difference here is within the noise. Lower is better.", rows, 1.2 * max(row[1] for row in rows))
-
     arms = {row["arm"] for row in runs} - {"none"}
-    compared = sorted(((MODELS[key], change(runs, key, "model_calls"), change(runs, key, "tokens")) for key in arms), key=lambda row: row[1])
-    comparison("omp-comparison", "Change in omp against no ranking", "Dots are 20-run totals, lines are the likely range. Left is better. Every line crosses zero.", compared)
+    for name, field, title in (("tokens", "tokens", "Change in total tokens"), ("calls", "model_calls", "Change in model calls")):
+        rows = sorted(((MODELS[key], change(runs, key, field), colour(key)) for key in arms), key=lambda row: row[1])
+        changes(name, f"{title} against no ranking", "omp totals over 20 runs each. Thin lines are the likely range. Left is better; every range includes zero.", rows)
 
 
 if __name__ == "__main__":

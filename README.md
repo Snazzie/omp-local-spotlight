@@ -160,11 +160,9 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 Does ranking make omp use fewer model calls or tokens? Spotlight trims tool output in every run here; "no ranking" means omp picks the lines by its own rules. Each row is 20 runs: 4 bugs, 5 times each. Nothing goes to Stencil Cloud.
 
-![Change in model calls and tokens for each model against no ranking, with likely ranges](bench/charts/omp-comparison.svg)
+![Change in total tokens for each model against no ranking, with likely ranges](bench/charts/tokens.svg)
 
-![Model calls in omp for each model against no ranking](bench/charts/calls.svg)
-
-![Total tokens in omp for each model against no ranking](bench/charts/tokens.svg)
+![Change in model calls for each model against no ranking, with likely ranges](bench/charts/calls.svg)
 
 | | Model calls | Change | Likely range | Total tokens | Change | Likely range | Bugs fixed |
 |---|---|---|---|---|---|---|---|
