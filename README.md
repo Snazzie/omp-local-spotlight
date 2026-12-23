@@ -141,6 +141,31 @@ Raw numbers: [Qwen3.5 2B](bench/results/model-3.5-2B.json), [Qwen3.5 0.8B](bench
 
 **Compared with a cloud chat model.** On the same samples, asking `subq-savant-1.4-free` at low effort to pick the lines scored 90% (function), 84% (one line) and 100% (log). It took a median of 3.4 s and up to 47.9 s, against omp's 5-second limit. `eval_chat.py` runs this comparison and sends the samples to OpenCode; its [saved answers](bench/results/savant-low.json) are included.
 
+### Other models
+
+Share of the relevant text that survives when only the top 25% of lines are kept, averaged over the three tests:
+
+```mermaid
+xychart-beta horizontal
+    title "Relevant text kept (%)"
+    x-axis ["Granite 4.0 1B", "Qwen3 1.7B (used)", "Qwen3 0.6B", "Qwen3.5 2B", "Qwen2.5-Coder 1.5B", "Qwen3.5 0.8B", "Qwen2.5-Coder 0.5B", "Granite 4.0 350M", "Keyword search", "Start and end"]
+    y-axis 0 --> 100
+    bar [91, 90, 89, 87, 85, 82, 82, 79, 37, 16]
+```
+
+| Model | Find a function | Find one line | Find the error in a log | Median time | Peak GPU memory |
+|---|---|---|---|---|---|
+| [Granite 4.0 1B](bench/results/model-granite-1B.json) | 81% | 93% | 100% | 268 ms | 3.4 GB |
+| [Qwen3 1.7B (used)](bench/results/model-1.7B.json) | 75% | 95% | 100% | 196 ms | 3.6 GB |
+| [Qwen3 0.6B](bench/results/model-0.6B.json) | 76% | 90% | 100% | 153 ms | 1.7 GB |
+| [Qwen3.5 2B](bench/results/model-3.5-2B.json) | 79% | 82% | 100% | 275 ms | 3.7 GB |
+| [Qwen2.5-Coder 1.5B](bench/results/model-coder-1.5B.json) | 76% | 84% | 95% | 235 ms | 3.1 GB |
+| [Qwen3.5 0.8B](bench/results/model-3.5-0.8B.json) | 68% | 79% | 100% | 243 ms | 2.0 GB |
+| [Qwen2.5-Coder 0.5B](bench/results/model-coder-0.5B.json) | 62% | 85% | 100% | 129 ms | 1.1 GB |
+| [Granite 4.0 350M](bench/results/model-granite-350M.json) | 71% | 75% | 91% | 113 ms | 0.9 GB |
+
+Granite 4.0 1B does better on functions (29 samples better, 13 worse, 18 the same), ties on single lines and is about a third slower, so the plugin stays on Qwen3 1.7B. Timings come from more than one session on the same GPU. "Start and end" is a simple cut, not omp's own rules. Reproduce with, for example, `uv run calibrate.py granite-1B`; Qwen3.5 needs a modified scorer, as described above.
+
 ### omp with ranking on and off
 
 **What ranking adds.** Spotlight trims tool output on both sides here. "Off" gets no ranking, so omp picks the lines by its own rules. Nothing goes to Stencil Cloud. 8 runs per side on 4 tasks:
@@ -154,7 +179,7 @@ Raw numbers: [Qwen3.5 2B](bench/results/model-3.5-2B.json), [Qwen3.5 0.8B](bench
 | Median time | 63 s | 64 s | same |
 | Ranking calls failed | 0 of 31 | all 31, on purpose | |
 
-**This does not prove a saving.** Resampling the 8 pairs gives anything from 37% fewer to 1% more tokens. Two pairs supply almost all of the difference (−47% and −59%); the other six range from −14% to +26%. One "off" run hit the 4-minute limit after its fix was finished; without that pair the change is −17%. [Raw numbers](bench/results/2026-12-23-ranking-only.json).
+**This does not show a saving.** A second batch of 8 runs without ranking used 1.71 M tokens, less than the 1.89 M with ranking. The same setup varied by 0.66 M tokens between batches, more than any difference measured here. A batch ranked by Granite 4.0 1B used 1.83 M. All of these runs fixed the bug. Raw numbers: [first batch](bench/results/2026-12-23-ranking-only.json), [repeat without ranking](bench/results/2026-12-23-no-ranking-repeat.json), [Granite](bench/results/2026-12-23-granite-1B.json).
 
 **Against no Spotlight at all.** An earlier test compared trimming and local ranking together with Spotlight fully off, on the same tasks. omp used **18% fewer tokens** and fixed the same bugs:
 

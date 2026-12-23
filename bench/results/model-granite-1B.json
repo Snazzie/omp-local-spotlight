@@ -1,0 +1,55 @@
+{
+ "model": "ibm-granite/granite-4.0-1b-base",
+ "revision": "15148e99f8ca689325e2067ba282b23dec6670c7",
+ "gpu": "NVIDIA GeForce RTX 3080 Ti",
+ "median_ms": 268,
+ "max_ms": 475,
+ "peak_gpu_gb": 3.38,
+ "results": {
+  "code attention": {
+   "samples": 60,
+   "auc": 0.876,
+   "recall_at_25": 0.808
+  },
+  "code bm25": {
+   "samples": 60,
+   "auc": 0.618,
+   "recall_at_25": 0.453
+  },
+  "code head+tail": {
+   "samples": 60,
+   "auc": 0.444,
+   "recall_at_25": 0.148
+  },
+  "line attention": {
+   "samples": 61,
+   "auc": 0.927,
+   "recall_at_25": 0.934
+  },
+  "line bm25": {
+   "samples": 61,
+   "auc": 0.623,
+   "recall_at_25": 0.525
+  },
+  "line head+tail": {
+   "samples": 61,
+   "auc": 0.488,
+   "recall_at_25": 0.23
+  },
+  "log attention": {
+   "samples": 40,
+   "auc": 0.996,
+   "recall_at_25": 1.0
+  },
+  "log bm25": {
+   "samples": 40,
+   "auc": 0.5,
+   "recall_at_25": 0.125
+  },
+  "log head+tail": {
+   "samples": 40,
+   "auc": 0.375,
+   "recall_at_25": 0.1
+  }
+ }
+}
