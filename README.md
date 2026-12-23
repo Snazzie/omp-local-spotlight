@@ -4,6 +4,14 @@ Private, local ranking of tool output for [omp](https://omp.sh).
 
 omp can trim long tool output (files, logs, search results) down to the lines that matter before your model reads it. To choose those lines, it normally sends the output to Stencil Spotlight, a cloud service. This plugin does the ranking on your own GPU instead.
 
+## Does it help?
+
+- **It finds the right lines.** Keeping only the top 25% of lines, the default model keeps 91% of the relevant text on average, against 37% for keyword search ([ranking tests](#ranking-quality)).
+- **Spotlight's trimming with this ranking used 25% fewer tokens than no Spotlight** in 20 omp runs per side, but one of the four bugs supplied all of that saving ([details](#omp-without-spotlight-at-all)).
+- **Ranking has not been shown to save tokens beyond trimming alone.** The difference was 9%, which is within the noise ([details](#omp-with-ranking-on-and-off)).
+
+The main reason to use it is privacy: tool output is ranked without going to a cloud service.
+
 ## Privacy
 
 - **Ranking stays on your machine.** Tool output, your task and the command are sent only to `127.0.0.1`, and from there to another machine only if you set one.
@@ -197,7 +205,7 @@ The section above keeps Spotlight's trimming on throughout. Here the baseline is
 
 **Over all four bugs, trimming gives most of the saving.** It cut tokens by 18% without any ranking. What ranking adds on top is within the noise, as above.
 
-**One bug supplies all of it.** Without Spotlight, four of the five lap glitch runs used 592 k to 732 k tokens, against 245 k to 343 k with trimming. Without that bug, trimming alone changes tokens by +13% (likely range −7% to +35%) and trimming with Granite by −3% (−17% to +14%). So Spotlight can prevent a very expensive run, but these tests do not show a saving on typical ones. The no-Spotlight runs were also made last, on their own, so changes in the cloud model's behaviour could affect them.
+**One bug supplies all of it.** Without Spotlight, four of the five lap glitch runs used 592 k to 733 k tokens, against 245 k to 343 k with trimming. Without that bug, trimming alone changes tokens by +13% (likely range −7% to +35%) and trimming with Granite by −3% (−17% to +14%). So Spotlight can prevent a very expensive run, but these tests do not show a saving on typical ones. The no-Spotlight runs were also made last, on their own, so changes in the cloud model's behaviour could affect them.
 
 ### How the omp runs were made
 
