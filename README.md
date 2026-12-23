@@ -116,6 +116,10 @@ Reproduce with `uv run calibrate.py`. This also rewrites `heads.json`.
 
 ![Median time per ranking for each model](bench/charts/speed.svg)
 
+![Median time per ranking against the share of text that can be cut](bench/charts/speed-saving.svg)
+
+The last chart shows how much tool output each model could cut on the test samples, not tokens saved in omp, where no saving has been shown. Granite 4.0 1B, Qwen3 1.7B and Qwen3 0.6B are too close to separate: resampling the tests gives 66–80%, 61–75% and 55–75%.
+
 | Model | Find a function | Find one line | Find the error in a log | Median time | Peak GPU memory |
 |---|---|---|---|---|---|
 | [Granite 4.0 1B (used)](bench/results/model-granite-1B.json) | 81% | 93% | 100% | 268 ms | 3.4 GB |

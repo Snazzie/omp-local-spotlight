@@ -42,6 +42,28 @@ def bars(name, title, note, rows, top):
     (CHARTS / f"{name}.svg").write_text("\n".join([*out, "</svg>", ""]), encoding="utf-8", newline="\n")
 
 
+def scatter(name, title, note, points):
+    """points: (label, milliseconds, percent saved, colour, side the label goes on)"""
+    x = lambda ms: 70 + (ms - 100) * 3
+    y = lambda saved: 380 - (saved - 40) * 7.5
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="{title}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">',
+        '<rect width="760" height="440" rx="8" fill="#ffffff"/>',
+        f'<text x="20" y="32" font-size="17" font-weight="600">{title}</text>',
+        f'<text x="20" y="53" font-size="13" fill="#59636e">{note}</text>',
+    ]
+    for saved in range(40, 81, 10):
+        out.append(f'<path d="M70 {y(saved)}H730" stroke="#d1d9e0"/><text x="60" y="{y(saved) + 5}" text-anchor="end" fill="#59636e">{saved}%</text>')
+    for ms in range(100, 301, 50):
+        out.append(f'<text x="{x(ms)}" y="402" text-anchor="middle" fill="#59636e">{ms} ms</text>')
+    out.append('<text x="400" y="426" text-anchor="middle" fill="#59636e">Median time per ranking (further left is faster)</text>')
+    for label, ms, saved, colour, side in points:
+        shift, anchor = (12, "start") if side == "right" else (-12, "end")
+        out.append(f'<circle cx="{x(ms)}" cy="{y(saved)}" r="7" fill="{colour}"/>')
+        out.append(f'<text x="{x(ms) + shift}" y="{y(saved) + 5}" text-anchor="{anchor}">{label}</text>')
+    (CHARTS / f"{name}.svg").write_text("\n".join([*out, "</svg>", ""]), encoding="utf-8", newline="\n")
+
+
 def load(name):
     return json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8"))
 
@@ -61,6 +83,9 @@ def main():
 
     speed = sorted(MODELS, key=lambda key: facts[key]["median_ms"])
     bars("speed", "Median time per ranking", "RTX 3080 Ti, about 2,600 tokens. Lower is better.", [(MODELS[key], facts[key]["median_ms"], f"{facts[key]['median_ms']} ms", colour(key)) for key in speed], 300)
+
+    points = [(MODELS[key], facts[key]["median_ms"], facts[key]["text_saved_at_90"], colour(key), "left" if key in ("granite-1B", "coder-1.5B") else "right") for key in MODELS]
+    scatter("speed-saving", "Speed against text saved", "Tool output that can be cut while 90% of the relevant lines survive. Top left is best.", points)
 
     ranking = load("2026-12-23-ranking-only")
     batches = [

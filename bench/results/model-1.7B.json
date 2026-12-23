@@ -5,6 +5,7 @@
  "median_ms": 196,
  "max_ms": 444,
  "peak_gpu_gb": 3.58,
+ "text_saved_at_90": 69.0,
  "results": {
   "code attention": {
    "samples": 60,

@@ -193,6 +193,25 @@ def calibrate(calibration, folder, heads_file):
     torch.cuda.empty_cache()
 
 
+def text_needed(lines, scores, gold):
+    """For each relevant line, the share of the text kept once it is included, best lines first."""
+    total, used, needed = sum(len(line) + 1 for line in lines), 0, []
+    for i in sorted(range(len(lines)), key=lambda i: -scores[i]):
+        used += len(lines[i]) + 1
+        if i in gold:
+            needed.append(used / total)
+    return needed
+
+
+def saved_at_90(groups):
+    """Percent of the text that can be cut, in steps of 0.5, while 90% of the relevant lines survive."""
+    for step in range(1, 201):
+        kept = [statistics.mean(sum(n <= step / 200 + 1e-9 for n in needed) / len(needed) for needed in group) for group in groups]
+        if statistics.mean(kept) >= 0.9:
+            return 100 - step / 2
+    return 0
+
+
 def main():
     size = sys.argv[1] if len(sys.argv) > 1 else "granite-1B"
     model, revision, heads_file = SIZES[size]
@@ -204,13 +223,14 @@ def main():
     scorer = Scorer(folder=folder, heads_file=heads_file)
     scorer.score(heldout[0][1], [PROBE])
     torch.cuda.reset_peak_memory_stats()
-    results, times, sizes = {}, [], []
+    results, times, sizes, needed = {}, [], [], {}
     for group, lines, question, gold in heldout:
         torch.cuda.synchronize()
         began = time.perf_counter()
         (scores,), tokens = scorer.score(lines, [PROBE.replace("{intent}", question)])
         times.append((time.perf_counter() - began) * 1000)
         sizes.append(tokens)
+        needed.setdefault(group, []).append(text_needed(lines, scores, gold))
         middle = len(lines) / 2
         for name, values in {
             "attention": scores,
@@ -227,7 +247,7 @@ def main():
     print(f"latency ms: median {statistics.median(times):.0f}, max {max(times):.0f}; tokens: median {statistics.median(sizes):.0f}, max {max(sizes)}")
     peak = torch.cuda.max_memory_allocated() / 1e9
     print(f"peak VRAM {peak:.2f} GB")
-    facts = {"model": model, "revision": revision, "gpu": torch.cuda.get_device_name(), "median_ms": round(statistics.median(times)), "max_ms": round(max(times)), "peak_gpu_gb": round(peak, 2)}
+    facts = {"model": model, "revision": revision, "gpu": torch.cuda.get_device_name(), "median_ms": round(statistics.median(times)), "max_ms": round(max(times)), "peak_gpu_gb": round(peak, 2), "text_saved_at_90": saved_at_90(needed.values())}
     (RESULTS / f"model-{size}.json").write_text(json.dumps({**facts, "results": summary}, indent=1))
 
 
