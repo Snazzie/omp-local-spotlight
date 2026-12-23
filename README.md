@@ -90,8 +90,8 @@ Total tokens for each pair:
 | Fuel units, run 2 | 217 k | 260 k | −16% |
 | Lap glitch, run 1 | 185 k | 226 k | −18% |
 | Lap glitch, run 2 | 177 k | 234 k | −25% |
-| Wheel lock−up, run 1 | 296 k | 448 k | −34% |
-| Wheel lock−up, run 2 | 421 k | 383 k | +10% |
+| Wheel lock-up, run 1 | 296 k | 448 k | −34% |
+| Wheel lock-up, run 2 | 421 k | 383 k | +10% |
 | Pit label, run 1 | 118 k | 115 k | +3% |
 | Pit label, run 2 | 69 k | 171 k | −60% |
 
