@@ -27,6 +27,26 @@ Developed and tested only on Windows 11 with an RTX 3080 Ti and omp 19.8.11.
 
 ## Install
 
+### Let omp install it
+
+Paste this into omp:
+
+```text
+Install the omp plugin from https://github.com/Snazzie/omp-local-spotlight-ranking for me.
+
+1. Read the Requirements and Privacy sections of its README.
+2. Check that this PC has an NVIDIA GPU with about 4 GB of free memory (nvidia-smi), about 10 GB of free disk space, and uv. If the GPU or disk space is missing, stop and tell me. If uv is missing, ask me before installing it from https://docs.astral.sh/uv/.
+3. Run: omp plugin install github:Snazzie/omp-local-spotlight-ranking
+4. Run: omp plugin doctor, and report any error for this plugin.
+
+Do not turn the plugin on or change my other omp settings. When you are done, tell me to:
+- restart omp and run /local-spotlight on, which downloads about 6 GB the first time
+- wait until the footer shows "spotlight-ranking: local", and restart omp once more if it says "from next session"
+- check that I am signed in to Stencil in omp, because omp does not rank without it
+```
+
+### Install it yourself
+
 ```sh
 omp plugin install github:Snazzie/omp-local-spotlight-ranking
 ```
