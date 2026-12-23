@@ -2,20 +2,20 @@
 <rect width="760" height="346" rx="8" fill="#ffffff"/>
 <text x="20" y="32" font-size="17" font-weight="600">Change in total tokens against no ranking</text>
 <text x="20" y="53" font-size="13" fill="#59636e">omp totals over 20 runs each. Thin lines are the likely range. Left is better; every range includes zero.</text>
-<path d="M215 70V312" stroke="#d1d9e0"/>
-<text x="215" y="333" text-anchor="middle" fill="#59636e">-30%</text>
-<path d="M295 70V312" stroke="#d1d9e0"/>
-<text x="295" y="333" text-anchor="middle" fill="#59636e">-20%</text>
-<path d="M375 70V312" stroke="#d1d9e0"/>
-<text x="375" y="333" text-anchor="middle" fill="#59636e">-10%</text>
-<path d="M455 70V312" stroke="#d1d9e0"/>
-<text x="455" y="333" text-anchor="middle" fill="#59636e">no ranking</text>
-<path d="M535 70V312" stroke="#d1d9e0"/>
-<text x="535" y="333" text-anchor="middle" fill="#59636e">+10%</text>
-<path d="M615 70V312" stroke="#d1d9e0"/>
-<text x="615" y="333" text-anchor="middle" fill="#59636e">+20%</text>
-<path d="M695 70V312" stroke="#d1d9e0"/>
-<text x="695" y="333" text-anchor="middle" fill="#59636e">+30%</text>
+<path d="M215.0 70V312" stroke="#d1d9e0"/>
+<text x="215.0" y="333" text-anchor="middle" fill="#59636e">-30%</text>
+<path d="M295.0 70V312" stroke="#d1d9e0"/>
+<text x="295.0" y="333" text-anchor="middle" fill="#59636e">-20%</text>
+<path d="M375.0 70V312" stroke="#d1d9e0"/>
+<text x="375.0" y="333" text-anchor="middle" fill="#59636e">-10%</text>
+<path d="M455.0 70V312" stroke="#d1d9e0"/>
+<text x="455.0" y="333" text-anchor="middle" fill="#59636e">no ranking</text>
+<path d="M535.0 70V312" stroke="#d1d9e0"/>
+<text x="535.0" y="333" text-anchor="middle" fill="#59636e">+10%</text>
+<path d="M615.0 70V312" stroke="#d1d9e0"/>
+<text x="615.0" y="333" text-anchor="middle" fill="#59636e">+20%</text>
+<path d="M695.0 70V312" stroke="#d1d9e0"/>
+<text x="695.0" y="333" text-anchor="middle" fill="#59636e">+30%</text>
 <text x="195" y="94" text-anchor="end">Qwen3.5 0.8B (option)</text>
 <rect x="344.8" y="76" width="110.2" height="26" fill="#4c8dd6"/>
 <path d="M250.5 89H461.9M250.5 84v10M461.9 84v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
@@ -40,5 +40,5 @@
 <rect x="455.0" y="266" width="23.5" height="26" fill="#4c8dd6"/>
 <path d="M344.1 279H638.1M344.1 274v10M638.1 274v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
 <text x="742" y="284" text-anchor="end" font-weight="600">+3%</text>
-<path d="M455 70V312" stroke="#1f2328" stroke-width="2"/>
+<path d="M455.0 70V312" stroke="#1f2328" stroke-width="2"/>
 </svg>
