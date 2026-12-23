@@ -5,6 +5,11 @@
 	"type": "module",
 	"omp": {
 		"description": "Rank tool output with a local model instead of Stencil Cloud",
-		"extensions": ["./index.ts"]
-	}
+		"extensions": [
+			"./index.ts"
+		]
+	},
+	"description": "Private, local ranking of tool output for omp",
+	"license": "MIT",
+	"repository": "github:Snazzie/omp-local-spotlight"
 }

@@ -26,9 +26,7 @@ Developed and tested only on Windows 11 with an RTX 3080 Ti and omp 19.8.11.
 ## Install
 
 ```sh
-git clone https://github.com/Snazzie/omp-local-spotlight
-cd omp-local-spotlight
-omp plugin link .
+omp plugin install github:Snazzie/omp-local-spotlight
 ```
 
 Start a new omp session, then turn on **Local Spotlight Ranking** at the top of `/settings` → **Tools**, or run:
@@ -129,3 +127,7 @@ uv run bench/onoff.py run path/to/RaceIQ path/to/workdir
 - **Very long outputs** (around 70,000 tokens) take 6 to 7 seconds, which is also past that limit.
 - **Ranking can miss.** In the function test it dropped about a quarter of the relevant lines.
 - **The settings row uses an omp internal**, so an omp update could hide it or stop the plugin from loading.
+
+## Licence
+
+[MIT](LICENSE). Qwen3-1.7B-Base is downloaded separately under its own licence.
