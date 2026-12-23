@@ -1,0 +1,11 @@
+{
+ "kind": "last_max",
+ "mode": "raw",
+ "heads": [
+  [
+   3,
+   2
+  ]
+ ],
+ "calibration_auc": 0.876282047047411
+}

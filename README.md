@@ -120,6 +120,23 @@ The only visible loss is three single-line samples, which is too few to say how 
 
 Raw numbers: [1.7B](bench/results/model-1.7B.json), [0.6B](bench/results/model-0.6B.json). Reproduce with `uv run calibrate.py 1.7B` and `uv run calibrate.py 0.6B`.
 
+**Is Qwen3.5 better?** Not for this. Same 161 samples, heads chosen the same way for each model:
+
+| | Qwen3 1.7B (used) | Qwen3 0.6B | Qwen3.5 2B | Qwen3.5 0.8B |
+|---|---|---|---|---|
+| Find a function | 75% | 76% | 79% | 68% |
+| Find one line | 95% (58 of 61) | 90% (55 of 61) | 82% (50 of 61) | 79% (48 of 61) |
+| Find the error in a log | 100% | 100% | 100% | 100% |
+| Median time | 196 ms | 153 ms | 275 ms | 243 ms |
+| Slowest | 444 ms | 313 ms | 615 ms | 517 ms |
+| Peak GPU memory | 3.6 GB | 1.7 GB | 3.7 GB | 2.0 GB |
+
+Qwen3.5 2B scores slightly higher on functions, a gap small enough to be chance on 60 samples, and misses more single lines. Ranking needs full-attention layers, and only one in four Qwen3.5 layers is one, so there are fewer heads to choose from. That is a likely reason for the gap, not a tested one.
+
+The Qwen3.5 times are not its best: the optional `flash-linear-attention` and `causal_conv1d` libraries were not installed, so it ran on slower fallback code. The Qwen3 times come from an earlier run on the same GPU.
+
+Raw numbers: [Qwen3.5 2B](bench/results/model-3.5-2B.json), [Qwen3.5 0.8B](bench/results/model-3.5-0.8B.json). These used a modified copy of the scorer that is not in this repository, because Qwen3.5 stores its state differently, so `calibrate.py` cannot reproduce them as is.
+
 **Compared with a cloud chat model.** On the same samples, asking `subq-savant-1.4-free` at low effort to pick the lines scored 90% (function), 84% (one line) and 100% (log). It took a median of 3.4 s and up to 47.9 s, against omp's 5-second limit. `eval_chat.py` runs this comparison and sends the samples to OpenCode; its [saved answers](bench/results/savant-low.json) are included.
 
 ### omp with ranking on and off
