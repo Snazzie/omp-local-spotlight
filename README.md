@@ -152,6 +152,8 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 ![Total omp tokens per batch, with and without ranking](bench/charts/tokens.svg)
 
+![Model calls per batch, with and without ranking](bench/charts/calls.svg)
+
 **This does not show a saving.** A second batch of 8 runs without ranking used 1.71 M tokens, less than the 1.89 M with ranking. The same setup varied by 0.66 M tokens between batches, more than any difference measured here. A batch ranked by Granite 4.0 1B used 1.83 M. All of these runs fixed the bug. Raw numbers: [first batch](bench/results/2026-12-23-ranking-only.json), [repeat without ranking](bench/results/2026-12-23-no-ranking-repeat.json), [Granite](bench/results/2026-12-23-granite-1B.json).
 
 **Against no Spotlight at all.** An earlier test compared trimming and local ranking together with Spotlight fully off, on the same tasks. omp used **18% fewer tokens** and fixed the same bugs:

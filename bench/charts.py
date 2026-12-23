@@ -96,6 +96,8 @@ def main():
     ]
     tokens = [(label, sum(row["tokens"] for row in rows) / 1e6, c) for label, rows, c in batches]
     bars("tokens", "Total omp tokens per batch of 8 runs", "The two grey bars are the same setup, so the differences here are noise.", [(label, value, f"{value:.2f} M", c) for label, value, c in tokens], 2.6)
+    calls = [(label, sum(row["model_calls"] for row in rows), c) for label, rows, c in batches]
+    bars("calls", "Model calls per batch of 8 runs", "The two grey bars are the same setup, so the differences here are noise.", [(label, value, str(value), c) for label, value, c in calls], 170)
 
 
 if __name__ == "__main__":
