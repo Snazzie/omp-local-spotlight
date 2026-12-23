@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-label="Relevant text lost against no Spotlight" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="404" rx="8" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" font-weight="600">Relevant text lost against no Spotlight</text>
+<text x="20" y="53" font-size="13" fill="#59636e">No Spotlight loses 0% but cuts nothing. Each row cuts 75% of the lines. Shorter is better.</text>
+<text x="200" y="87" text-anchor="end">Granite 4.0 1B (default)</text>
+<rect x="210" y="70" width="39.6" height="24" rx="3" fill="#1a7f37"/>
+<text x="257.6" y="87">9%</text>
+<text x="200" y="119" text-anchor="end">Qwen3 1.7B</text>
+<rect x="210" y="102" width="45.2" height="24" rx="3" fill="#4c8dd6"/>
+<text x="263.2" y="119">10%</text>
+<text x="200" y="151" text-anchor="end">Qwen3 0.6B</text>
+<rect x="210" y="134" width="52.3" height="24" rx="3" fill="#4c8dd6"/>
+<text x="270.3" y="151">11%</text>
+<text x="200" y="183" text-anchor="end">Qwen3.5 2B</text>
+<rect x="210" y="166" width="60.4" height="24" rx="3" fill="#4c8dd6"/>
+<text x="278.4" y="183">13%</text>
+<text x="200" y="215" text-anchor="end">Qwen2.5-Coder 1.5B</text>
+<rect x="210" y="198" width="69.5" height="24" rx="3" fill="#4c8dd6"/>
+<text x="287.5" y="215">15%</text>
+<text x="200" y="247" text-anchor="end">Qwen3.5 0.8B (option)</text>
+<rect x="210" y="230" width="81.1" height="24" rx="3" fill="#4c8dd6"/>
+<text x="299.1" y="247">18%</text>
+<text x="200" y="279" text-anchor="end">Qwen2.5-Coder 0.5B</text>
+<rect x="210" y="262" width="81.4" height="24" rx="3" fill="#4c8dd6"/>
+<text x="299.4" y="279">18%</text>
+<text x="200" y="311" text-anchor="end">Granite 4.0 350M</text>
+<rect x="210" y="294" width="95.1" height="24" rx="3" fill="#4c8dd6"/>
+<text x="313.1" y="311">21%</text>
+<text x="200" y="343" text-anchor="end">Keyword search</text>
+<rect x="210" y="326" width="290.9" height="24" rx="3" fill="#8c959f"/>
+<text x="508.9" y="343">63%</text>
+<text x="200" y="375" text-anchor="end">Start and end</text>
+<rect x="210" y="358" width="386.7" height="24" rx="3" fill="#8c959f"/>
+<text x="604.7" y="375">84%</text>
+</svg>

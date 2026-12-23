@@ -139,13 +139,15 @@ Reproduce with `uv run calibrate.py`. This also rewrites `heads-granite-4.0-1b.j
 
 The plugin offers two of these: Granite 4.0 1B (the default) and Qwen3.5 0.8B. The rest were only tested.
 
-![Relevant text kept by each model when only the top 25% of lines are kept](bench/charts/quality.svg)
+In all three charts, no Spotlight is the zero point: it loses no text, adds no time and cuts nothing.
 
-![Median time per ranking for each model](bench/charts/speed.svg)
+![Relevant text lost by each model against no Spotlight when 75% of lines are cut](bench/charts/quality-vs-no-spotlight.svg)
 
-![Median time per ranking against the share of text that can be cut](bench/charts/speed-saving.svg)
+![Time each model adds per tool output against no Spotlight](bench/charts/speed-vs-no-spotlight.svg)
 
-The last chart shows how much tool output each model could cut on the test samples, not tokens saved in omp, where ranking has not been shown to save any. Granite 4.0 1B, Qwen3 1.7B and Qwen3 0.6B are too close to separate: resampling the tests gives 66–80%, 61–75% and 55–75%.
+![Text cut and time added by each model against no Spotlight](bench/charts/speed-saving-vs-no-spotlight.svg)
+
+The time is for ranking only, not a whole omp task. The last chart shows how much tool output each model could cut on the test samples, not [tokens saved in omp](#tokens-and-model-calls-in-omp). Granite 4.0 1B, Qwen3 1.7B and Qwen3 0.6B are too close to separate: resampling the tests gives 66–80%, 61–75% and 55–75%.
 
 | Model | Find a function | Find one line | Find the error in a log | Median time | Peak GPU memory |
 |---|---|---|---|---|---|
