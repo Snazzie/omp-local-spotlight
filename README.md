@@ -71,17 +71,41 @@ Reproduce with `uv run calibrate.py`. This also rewrites `heads.json`.
 
 ### omp with ranking on and off
 
-**There is no valid result yet.** In the first run a game was using the same GPU, and all 27 ranking calls timed out. "On" therefore measured omp's unranked trimming, not local ranking:
+With ranking on, omp used **18% fewer tokens** and fixed the same bugs. This is a small test: 8 runs per side on 4 tasks.
 
-| | On (every ranking timed out) | Off |
-|---|---|---|
-| Solved within the time limit | 5 of 7 | 6 of 7 |
-| Total tokens | 2.16 M | 1.97 M |
-| Model calls | 139 | 116 |
-| Tool output shown to the model | 222 k characters | 317 k characters |
-| Median time | 108 s | 87 s |
+| | On | Off | Change |
+|---|---|---|---|
+| Fix passes the hidden tests | 8 of 8 | 8 of 8 | same |
+| Total tokens | 1.73 M | 2.11 M | −18% |
+| Tool output shown to the model | 208 k characters | 296 k characters | −30% |
+| Model calls | 125 | 132 | −5% |
+| Median time | 64 s | 88 s | −27% |
+| Ranking calls failed | 0 of 26 | none made | |
 
-Less tool output did not mean fewer tokens here, because the "on" runs made more model calls. Seven runs per side is too few to call any of these differences real. [Raw numbers](bench/results/2026-12-23-gpu-busy-invalid.json).
+Total tokens for each pair:
+
+| Task | On | Off | Change |
+|---|---|---|---|
+| Fuel units, run 1 | 250 k | 271 k | −8% |
+| Fuel units, run 2 | 217 k | 260 k | −16% |
+| Lap glitch, run 1 | 185 k | 226 k | −18% |
+| Lap glitch, run 2 | 177 k | 234 k | −25% |
+| Wheel lock−up, run 1 | 296 k | 448 k | −34% |
+| Wheel lock−up, run 2 | 421 k | 383 k | +10% |
+| Pit label, run 1 | 118 k | 115 k | +3% |
+| Pit label, run 2 | 69 k | 171 k | −60% |
+
+How far to trust this:
+
+- **Token use varies a lot between identical runs.** The same task with ranking off differed by up to about 50%, so the real saving could be much larger or smaller than 18%.
+- **Most tokens were cached input,** which is usually cheaper, so 18% fewer tokens does not mean an 18% lower bill.
+- **Three runs hit the 4-minute limit** (one on, two off) after the fix was finished, because omp was still waiting for a command the agent had left running. Under the strict rule below that makes 7 of 8 solved with ranking on and 6 of 8 off, but it says nothing about ranking. In the 5 pairs without such a run, ranking on used 22% fewer tokens and the median time was 66 s against 81 s.
+- **"On" is omp's trimming and local ranking together.** This does not show how much the ranking adds over trimming alone.
+- **One model, one repository, small fixes.** Results may differ elsewhere.
+
+[Raw numbers](bench/results/2026-12-23.json).
+
+An earlier run is [kept but invalid](bench/results/2026-12-23-gpu-busy-invalid.json): a game was using the same GPU and all 27 ranking calls timed out. In that run "on" used 10% more tokens than "off", so check that ranking is really working before expecting a saving.
 
 **Method**
 
@@ -90,7 +114,7 @@ Less tool output did not mean fewer tokens here, because the "on" runs made more
 - **Pairs:** each task runs with ranking on and off at the same time, two pairs at once, for about 10 minutes in total.
 - **Model:** `subq-savant-1.4-free` at low effort, with the same prompt and tools on both sides and no personal rules or skills. The model is a cloud model; only the ranking is local.
 - **Settings:** omp normally skips ranking on a random share of outputs. Both shares are set to 0.
-- **Validity checks:** the script now refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or an "off" run calls the server.
+- **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or an "off" run calls the server.
 
 Reproduce on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
 
