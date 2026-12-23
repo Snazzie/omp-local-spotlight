@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-label="Relevant text kept" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="404" rx="8" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" font-weight="600">Relevant text kept</text>
+<text x="20" y="53" font-size="13" fill="#59636e">Keeping the top 25% of lines, average of three tests. Higher is better.</text>
+<text x="200" y="87" text-anchor="end">Granite 4.0 1B (used)</text>
+<rect x="210" y="70" width="420.4" height="24" rx="3" fill="#1a7f37"/>
+<text x="638.4" y="87">91%</text>
+<text x="200" y="119" text-anchor="end">Qwen3 1.7B</text>
+<rect x="210" y="102" width="414.8" height="24" rx="3" fill="#4c8dd6"/>
+<text x="632.8" y="119">90%</text>
+<text x="200" y="151" text-anchor="end">Qwen3 0.6B</text>
+<rect x="210" y="134" width="407.7" height="24" rx="3" fill="#4c8dd6"/>
+<text x="625.7" y="151">89%</text>
+<text x="200" y="183" text-anchor="end">Qwen3.5 2B</text>
+<rect x="210" y="166" width="399.6" height="24" rx="3" fill="#4c8dd6"/>
+<text x="617.6" y="183">87%</text>
+<text x="200" y="215" text-anchor="end">Qwen2.5-Coder 1.5B</text>
+<rect x="210" y="198" width="390.5" height="24" rx="3" fill="#4c8dd6"/>
+<text x="608.5" y="215">85%</text>
+<text x="200" y="247" text-anchor="end">Qwen3.5 0.8B</text>
+<rect x="210" y="230" width="378.9" height="24" rx="3" fill="#4c8dd6"/>
+<text x="596.9" y="247">82%</text>
+<text x="200" y="279" text-anchor="end">Qwen2.5-Coder 0.5B</text>
+<rect x="210" y="262" width="378.6" height="24" rx="3" fill="#4c8dd6"/>
+<text x="596.6" y="279">82%</text>
+<text x="200" y="311" text-anchor="end">Granite 4.0 350M</text>
+<rect x="210" y="294" width="364.9" height="24" rx="3" fill="#4c8dd6"/>
+<text x="582.9" y="311">79%</text>
+<text x="200" y="343" text-anchor="end">Keyword search</text>
+<rect x="210" y="326" width="169.1" height="24" rx="3" fill="#8c959f"/>
+<text x="387.1" y="343">37%</text>
+<text x="200" y="375" text-anchor="end">Start and end</text>
+<rect x="210" y="358" width="73.3" height="24" rx="3" fill="#8c959f"/>
+<text x="291.3" y="375">16%</text>
+</svg>

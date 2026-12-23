@@ -128,7 +128,7 @@ def main():
             savant[i] = 1 - rank / len(lines)
         budget = max(1, round(len(lines) * 0.25))
         local = post(LOCAL, {"items": lines, "questions": {"q": {"probe": PROBE.replace("{intent}", question)}}})["answers"]["q"]["scores"]
-        for model, scores in (("savant", savant), ("qwen1.7b", local), ("bm25", bm25(lines, question))):
+        for model, scores in (("savant", savant), ("local", local), ("bm25", bm25(lines, question))):
             kept = len(gold & set(order[:budget])) / len(gold) if model == "savant" else recall(scores, gold)
             top = scores.index(max(scores)) in gold and max(scores) > 0
             results.setdefault((group, model), []).append((kept, top, auc(scores, gold), min(len(order), budget) / len(lines)))

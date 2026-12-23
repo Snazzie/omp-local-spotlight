@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 212" width="760" height="212" role="img" aria-label="Total omp tokens per batch of 8 runs" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="212" rx="8" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" font-weight="600">Total omp tokens per batch of 8 runs</text>
+<text x="20" y="53" font-size="13" fill="#59636e">The two grey bars are the same setup, so the differences here are noise.</text>
+<text x="200" y="87" text-anchor="end">No ranking, batch 1</text>
+<rect x="210" y="70" width="419.2" height="24" rx="3" fill="#8c959f"/>
+<text x="637.2" y="87">2.37 M</text>
+<text x="200" y="119" text-anchor="end">No ranking, batch 2</text>
+<rect x="210" y="102" width="301.9" height="24" rx="3" fill="#8c959f"/>
+<text x="519.9" y="119">1.71 M</text>
+<text x="200" y="151" text-anchor="end">Qwen3 1.7B</text>
+<rect x="210" y="134" width="334.1" height="24" rx="3" fill="#4c8dd6"/>
+<text x="552.1" y="151">1.89 M</text>
+<text x="200" y="183" text-anchor="end">Granite 4.0 1B (used)</text>
+<rect x="210" y="166" width="323.8" height="24" rx="3" fill="#1a7f37"/>
+<text x="541.8" y="183">1.83 M</text>
+</svg>

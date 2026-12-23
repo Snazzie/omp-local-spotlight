@@ -3,9 +3,9 @@ import pathlib
 from huggingface_hub import hf_hub_download
 from tqdm import tqdm
 
-MODEL = "Qwen/Qwen3-1.7B-Base"
+MODEL = "ibm-granite/granite-4.0-1b-base"
 # A fixed commit lets cached files load without contacting Hugging Face.
-REVISION = "ea980cb0a6c2ae4b936e82123acc929f1cec04c1"
+REVISION = "15148e99f8ca689325e2067ba282b23dec6670c7"
 FILES = ("config.json", "tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt", "model.safetensors")
 
 

@@ -1,6 +1,6 @@
 """Pick retrieval heads on labelled tool output, then compare with baselines on held-out output.
 
-usage: calibrate.py [1.7B|0.6B|coder-1.5B|coder-0.5B|granite-1B|granite-350M]    (1.7B rewrites heads.json, which the server uses)
+usage: calibrate.py [granite-1B|granite-350M|1.7B|0.6B|coder-1.5B|coder-0.5B]    (granite-1B rewrites heads.json, which the server uses)
 """
 
 import ast
@@ -25,11 +25,11 @@ HELDOUT_MODULES = "platform plistlib poplib pprint pydoc random sched shutil smt
 WINDOW = 300
 RESULTS = pathlib.Path(__file__).parent / "bench" / "results"
 SIZES = {
-    "1.7B": (MODEL, REVISION, HEADS_FILE),
+    "granite-1B": (MODEL, REVISION, HEADS_FILE),
+    "1.7B": ("Qwen/Qwen3-1.7B-Base", "ea980cb0a6c2ae4b936e82123acc929f1cec04c1", RESULTS / "heads-1.7B.json"),
     "0.6B": ("Qwen/Qwen3-0.6B-Base", "da87bfb608c14b7cf20ba1ce41287e8de496c0cd", RESULTS / "heads-0.6B.json"),
     "coder-1.5B": ("Qwen/Qwen2.5-Coder-1.5B", "df3ce67c0e24480f20468b6ef2894622d69eb73b", RESULTS / "heads-coder-1.5B.json"),
     "coder-0.5B": ("Qwen/Qwen2.5-Coder-0.5B", "8123ea2e9354afb7ffcc6c8641d1b2f5ecf18301", RESULTS / "heads-coder-0.5B.json"),
-    "granite-1B": ("ibm-granite/granite-4.0-1b-base", "15148e99f8ca689325e2067ba282b23dec6670c7", RESULTS / "heads-granite-1B.json"),
     "granite-350M": ("ibm-granite/granite-4.0-350m-base", "a50b46cef21c8a86b15f0496cb794487a78a910b", RESULTS / "heads-granite-350M.json"),
 }
 
@@ -194,7 +194,7 @@ def calibrate(calibration, folder, heads_file):
 
 
 def main():
-    size = sys.argv[1] if len(sys.argv) > 1 else "1.7B"
+    size = sys.argv[1] if len(sys.argv) > 1 else "granite-1B"
     model, revision, heads_file = SIZES[size]
     folder = fetch(model=model, revision=revision)
     rng = random.Random(7)
