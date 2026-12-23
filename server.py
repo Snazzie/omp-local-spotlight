@@ -62,7 +62,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def busy(self):
-        self.reply(503, {"error": "loading"}, {"Retry-After": "2"})
+        self.reply(503, {"error": self.server.progress}, {"Retry-After": "2"})
 
     def do_GET(self):
         if self.path != "/v1/spotlight":
@@ -112,6 +112,10 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
     scorer = None
     model = None
+    progress = "loading"
+
+    def report(self, text):
+        self.progress = text
 
     def handle_error(self, request, client_address):
         if not isinstance(sys.exception(), ConnectionError):
@@ -128,7 +132,7 @@ def main():
     # Imported only once the port is ours, so a duplicate launch exits before loading torch.
     from scorer import MODEL, Scorer
 
-    scorer = Scorer()
+    scorer = Scorer(report=server.report)
     server.model = MODEL
     scorer.score(["warm", "up"], ["ready?"])
     server.last_used = time.monotonic()

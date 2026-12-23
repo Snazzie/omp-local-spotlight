@@ -1,6 +1,6 @@
 {
-	"name": "omp-local-spotlight",
-	"version": "0.1.0",
+	"name": "omp-local-spotlight-ranking",
+	"version": "0.2.0",
 	"private": true,
 	"type": "module",
 	"omp": {
@@ -11,5 +11,5 @@
 	},
 	"description": "Private, local ranking of tool output for omp",
 	"license": "MIT",
-	"repository": "github:Snazzie/omp-local-spotlight"
+	"repository": "github:Snazzie/omp-local-spotlight-ranking"
 }

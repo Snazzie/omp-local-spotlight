@@ -1,4 +1,4 @@
-# omp-local-spotlight
+# omp-local-spotlight-ranking
 
 Private, local ranking of tool output for [omp](https://omp.sh).
 
@@ -13,12 +13,12 @@ omp can trim long tool output (files, logs, search results) down to the lines th
 What this does not cover:
 
 - Your main model still receives your prompts and the trimmed tool output. Use a local model as well if nothing may leave your machine.
-- The first start downloads Python packages and [Qwen3-1.7B-Base](https://huggingface.co/Qwen/Qwen3-1.7B-Base). Later starts may contact Hugging Face to check the model files; no tool output is sent.
+- The first start downloads Python packages and [Qwen3-1.7B-Base](https://huggingface.co/Qwen/Qwen3-1.7B-Base). No tool output is sent. The model version is fixed, so later starts load it from disk without contacting Hugging Face.
 
 ## Requirements
 
 - An NVIDIA GPU with about 4 GB of free memory
-- [uv](https://docs.astral.sh/uv/) and about 6 GB of downloads
+- [uv](https://docs.astral.sh/uv/) and about 6 GB of downloads. The plugin fetches the packages and the 3.4 GB model on first start and shows the model download as a percentage in the omp status bar
 - omp with a Stencil credential: omp refuses to rank without one, even for a local server
 
 Developed and tested only on Windows 11 with an RTX 3080 Ti and omp 19.8.11.
@@ -26,7 +26,7 @@ Developed and tested only on Windows 11 with an RTX 3080 Ti and omp 19.8.11.
 ## Install
 
 ```sh
-omp plugin install github:Snazzie/omp-local-spotlight
+omp plugin install github:Snazzie/omp-local-spotlight-ranking
 ```
 
 Start a new omp session, then turn on **Local Spotlight Ranking** at the top of `/settings` → **Tools**, or run:

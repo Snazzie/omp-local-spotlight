@@ -97,7 +97,8 @@ async function waitUntilReady(
 	show: (text: string) => void,
 	exitOf: () => number | string | undefined = () => undefined,
 ): Promise<void> {
-	const deadline = Date.now() + READY_TIMEOUT_MS;
+	let deadline = Date.now() + READY_TIMEOUT_MS;
+	let last: string | undefined;
 	let silentSince = Date.now();
 	while (Date.now() < deadline) {
 		if (mine !== generation) return;
@@ -106,6 +107,8 @@ async function waitUntilReady(
 		if (state) {
 			show(`spotlight: ${state}`);
 			silentSince = Date.now();
+			if (state !== last) deadline = silentSince + READY_TIMEOUT_MS;
+			last = state;
 		} else if (Date.now() - silentSince > SILENCE_MS) {
 			throw new Error(`local server is not answering (exit ${exitOf() ?? "unknown"}); see ${LOG}`);
 		}

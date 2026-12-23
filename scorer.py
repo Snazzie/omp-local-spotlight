@@ -5,7 +5,8 @@ import torch
 import torch.nn.functional as F
 from transformers import AttentionInterface, AutoModelForCausalLM, AutoTokenizer, DynamicCache
 
-MODEL = "Qwen/Qwen3-1.7B-Base"
+from model import MODEL, fetch
+
 HEADS_FILE = pathlib.Path(__file__).with_name("heads.json")
 KINDS = ("last_sum", "last_max", "mean_sum", "mean_max")
 MAX_ITEM_TOKENS = 256
@@ -54,9 +55,10 @@ AttentionInterface.register("reading", reading_attention)
 
 
 class Scorer:
-    def __init__(self, all_layers=False):
-        self.tokenizer = AutoTokenizer.from_pretrained(MODEL)
-        model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.bfloat16, attn_implementation="reading")
+    def __init__(self, all_layers=False, report=lambda text: None):
+        folder = fetch(report)
+        self.tokenizer = AutoTokenizer.from_pretrained(folder)
+        model = AutoModelForCausalLM.from_pretrained(folder, dtype=torch.bfloat16, attn_implementation="reading")
         self.model = model.model
         if not all_layers:
             chosen = json.loads(HEADS_FILE.read_text())

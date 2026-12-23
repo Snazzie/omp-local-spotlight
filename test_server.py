@@ -14,10 +14,13 @@ import server
 server.PORT = 8795
 URL = f"http://127.0.0.1:{server.PORT}/v1/spotlight"
 load = threading.Event()
+reported = threading.Event()
 
 
 class StubScorer:
-    def __init__(self):
+    def __init__(self, report):
+        report("downloading model 42%")
+        reported.set()
         load.wait()
 
     def score(self, items, probes, context=""):
@@ -45,6 +48,7 @@ class ServerTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         threading.Thread(target=server.main, daemon=True).start()
+        reported.wait()
         for _ in range(50):
             try:
                 cls.while_loading = send(), ask("early")
@@ -55,9 +59,9 @@ class ServerTest(unittest.TestCase):
         while send()[0] != 204:
             time.sleep(0.1)
 
-    def test_answers_busy_while_loading(self):
+    def test_reports_download_progress_until_ready(self):
         for status, body in self.while_loading:
-            self.assertEqual((status, json.loads(body)), (503, {"error": "loading"}))
+            self.assertEqual((status, json.loads(body)), (503, {"error": "downloading model 42%"}))
 
     def test_scores_every_item(self):
         status, body = ask("a line")
