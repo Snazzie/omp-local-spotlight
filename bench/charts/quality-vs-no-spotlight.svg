@@ -8,11 +8,11 @@
 <text x="200" y="119" text-anchor="end">Jev 1.14</text>
 <rect x="210" y="102" width="15.5" height="24" rx="3" fill="#bc4c00"/>
 <text x="233.5" y="119">3%</text>
-<text x="200" y="151" text-anchor="end">Granite 4.0 1B (default)</text>
-<rect x="210" y="134" width="39.6" height="24" rx="3" fill="#1a7f37"/>
+<text x="200" y="151" text-anchor="end">Granite 4.0 1B (option)</text>
+<rect x="210" y="134" width="39.6" height="24" rx="3" fill="#4c8dd6"/>
 <text x="257.6" y="151">9%</text>
-<text x="200" y="183" text-anchor="end">Qwen3 1.7B</text>
-<rect x="210" y="166" width="45.2" height="24" rx="3" fill="#4c8dd6"/>
+<text x="200" y="183" text-anchor="end">Qwen3 1.7B (default)</text>
+<rect x="210" y="166" width="45.2" height="24" rx="3" fill="#1a7f37"/>
 <text x="263.2" y="183">10%</text>
 <text x="200" y="215" text-anchor="end">Qwen3 0.6B</text>
 <rect x="210" y="198" width="52.3" height="24" rx="3" fill="#4c8dd6"/>

@@ -17,8 +17,8 @@
 <text x="200" y="215" text-anchor="end">SWE-Pruner</text>
 <rect x="210" y="198" width="179.8" height="24" rx="3" fill="#4c8dd6"/>
 <text x="397.8" y="215">+172 ms</text>
-<text x="200" y="247" text-anchor="end">Qwen3 1.7B</text>
-<rect x="210" y="230" width="204.9" height="24" rx="3" fill="#4c8dd6"/>
+<text x="200" y="247" text-anchor="end">Qwen3 1.7B (default)</text>
+<rect x="210" y="230" width="204.9" height="24" rx="3" fill="#1a7f37"/>
 <text x="422.9" y="247">+196 ms</text>
 <text x="200" y="279" text-anchor="end">Qwen2.5-Coder 1.5B</text>
 <rect x="210" y="262" width="245.7" height="24" rx="3" fill="#4c8dd6"/>
@@ -26,8 +26,8 @@
 <text x="200" y="311" text-anchor="end">Qwen3.5 0.8B (option)</text>
 <rect x="210" y="294" width="254.0" height="24" rx="3" fill="#4c8dd6"/>
 <text x="472.0" y="311">+243 ms</text>
-<text x="200" y="343" text-anchor="end">Granite 4.0 1B (default)</text>
-<rect x="210" y="326" width="280.2" height="24" rx="3" fill="#1a7f37"/>
+<text x="200" y="343" text-anchor="end">Granite 4.0 1B (option)</text>
+<rect x="210" y="326" width="280.2" height="24" rx="3" fill="#4c8dd6"/>
 <text x="498.2" y="343">+268 ms</text>
 <text x="200" y="375" text-anchor="end">Qwen3.5 2B</text>
 <rect x="210" y="358" width="287.5" height="24" rx="3" fill="#4c8dd6"/>

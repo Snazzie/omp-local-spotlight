@@ -19,10 +19,10 @@
 <text x="630.0" y="512" text-anchor="middle" fill="#59636e">400 ms</text>
 <text x="700.0" y="512" text-anchor="middle" fill="#59636e">450 ms</text>
 <text x="400" y="536" text-anchor="middle" fill="#59636e">Time added per tool output (further left is faster)</text>
-<circle cx="445.2" cy="190.70000000000005" r="7" fill="#1a7f37"/>
-<text x="433.2" y="195.70000000000005" text-anchor="end">Granite 4.0 1B (default)</text>
-<circle cx="344.4" cy="207.10000000000002" r="7" fill="#4c8dd6"/>
-<text x="356.4" y="212.10000000000002" text-anchor="start">Qwen3 1.7B</text>
+<circle cx="445.2" cy="190.70000000000005" r="7" fill="#4c8dd6"/>
+<text x="433.2" y="195.70000000000005" text-anchor="end">Granite 4.0 1B (option)</text>
+<circle cx="344.4" cy="207.10000000000002" r="7" fill="#1a7f37"/>
+<text x="356.4" y="212.10000000000002" text-anchor="start">Qwen3 1.7B (default)</text>
 <circle cx="284.2" cy="219.40000000000003" r="7" fill="#4c8dd6"/>
 <text x="272.2" y="224.40000000000003" text-anchor="end">Qwen3 0.6B</text>
 <circle cx="455.0" cy="235.8" r="7" fill="#4c8dd6"/>

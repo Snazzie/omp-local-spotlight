@@ -6,9 +6,9 @@ omp can trim long tool output (files, logs, search results) down to the lines th
 
 ## Does it help?
 
-- **It finds the right lines.** Keeping only the top 25% of lines, the default model keeps 91% of the relevant text on average, against 37% for keyword search ([ranking tests](#ranking-quality)).
+- **It finds the right lines.** Keeping only the top 25% of lines, the default model keeps 90% of the relevant text on average, against 37% for keyword search ([ranking tests](#ranking-quality)).
 - **Trimming gives the model fewer new tokens, but more steps.** In 260 omp runs with DeepSeek V4.1 Flash, trimming without ranking used 22% fewer new tokens than no Spotlight, but made 24% more model calls and re-read more cached context ([details](#tokens-and-model-calls-in-omp)).
-- **This plugin's default model has not been shown to add to that.** Granite used 7% fewer new tokens than no Spotlight, which is within the noise, and made 29% more model calls, which is not.
+- **The default model, Qwen3 1.7B, had one of the two largest savings:** 34% fewer new tokens than no Spotlight (likely range 21% to 45%), with 19% more model calls. Its lead over trimming alone is small enough to be luck.
 - **Jev, a cloud ranker, finds more of the right lines.** Jev 1.16 kept 98% of the relevant text. You can [choose it](#rank-with-a-cloud-model), but it is not private ([details](#compared-with-jev)).
 
 Use it for privacy if you want Spotlight: tool output is ranked without going to a cloud service.
@@ -26,12 +26,12 @@ This describes the local models. Choosing a [cloud model](#rank-with-a-cloud-mod
 What this does not cover:
 
 - Your main model still receives your prompts and the trimmed tool output. Use a local model as well if nothing may leave your machine.
-- The first start downloads Python packages and the model you chose: [Granite 4.0 1B Base](https://huggingface.co/ibm-granite/granite-4.0-1b-base) or [Qwen3.5 0.8B Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base). No tool output is sent. The model version is fixed, so later starts load it from disk without contacting Hugging Face.
+- The first start downloads Python packages and the model you chose: [Qwen3 1.7B Base](https://huggingface.co/Qwen/Qwen3-1.7B-Base), [Granite 4.0 1B Base](https://huggingface.co/ibm-granite/granite-4.0-1b-base) or [Qwen3.5 0.8B Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base). No tool output is sent. The model version is fixed, so later starts load it from disk without contacting Hugging Face.
 
 ## Requirements
 
-- An NVIDIA GPU with about 4 GB of free memory (about 2.5 GB with the smaller [model](#choose-the-model)), or an Apple Silicon Mac with macOS 14 or later (experimental, see [Limits](#limits)). Intel Macs are not supported
-- [uv](https://docs.astral.sh/uv/) and about 6 GB of downloads, or 4.5 GB with the smaller model. The plugin fetches the packages and the model on first start and shows the model download as a percentage in the omp status bar
+- An NVIDIA GPU with about 4 GB of free memory (about 2.5 GB with the smallest [model](#choose-the-model)), or an Apple Silicon Mac with macOS 14 or later (experimental, see [Limits](#limits)). Intel Macs are not supported
+- [uv](https://docs.astral.sh/uv/) and about 6 GB of downloads, or 4.5 GB with the smallest model. The plugin fetches the packages and the model on first start and shows the model download as a percentage in the omp status bar
 - omp with a Stencil credential: omp refuses to rank without one, even for a local server
 
 Developed and tested only on Windows 11 with an RTX 3080 Ti and omp 19.8.11.
@@ -46,12 +46,12 @@ Paste this into omp:
 Install the omp plugin from https://github.com/Snazzie/omp-local-spotlight-ranking for me.
 
 1. Read the Requirements and Privacy sections of its README.
-2. Check that this computer has an NVIDIA GPU with about 4 GB of free memory (nvidia-smi) or is an Apple Silicon Mac, and that it has about 10 GB of free disk space and uv. If the GPU or disk space is missing, stop and tell me. With 2.5 to 4 GB of free GPU memory, continue and tell me to choose the smaller model. If uv is missing, ask me before installing it from https://docs.astral.sh/uv/.
+2. Check that this computer has an NVIDIA GPU with about 4 GB of free memory (nvidia-smi) or is an Apple Silicon Mac, and that it has about 10 GB of free disk space and uv. If the GPU or disk space is missing, stop and tell me. With 2.5 to 4 GB of free GPU memory, continue and tell me to choose the smallest model. If uv is missing, ask me before installing it from https://docs.astral.sh/uv/.
 3. Run: omp plugin install github:Snazzie/omp-local-spotlight-ranking
 4. Run: omp plugin doctor, and report any error for this plugin.
 
 Do not turn the plugin on or change my other omp settings. When you are done, tell me to:
-- restart omp, run /local-spotlight-ranking qwen3.5-0.8b first if I need the smaller model, then /local-spotlight-ranking on, which downloads up to 6 GB the first time
+- restart omp, run /local-spotlight-ranking qwen3.5-0.8b first if I need the smallest model, then /local-spotlight-ranking on, which downloads up to 6 GB the first time
 - wait until the footer shows "spotlight-ranking: local", and restart omp once more if it says "from next session"
 - check that I am signed in to Stencil in omp, because omp does not rank without it
 ```
@@ -62,7 +62,9 @@ Do not turn the plugin on or change my other omp settings. When you are done, te
 omp plugin install github:Snazzie/omp-local-spotlight-ranking
 ```
 
-**Updating from v0.3.2 or earlier:** the setting is now `local-spotlight-ranking.enabled`, so turn it on again. Until you do, omp ranks with Stencil Cloud if Spotlight Experiment is on. The default model has also changed, which is another 3.3 GB download.
+**Updating from v0.3.2 or earlier:** the setting is now `local-spotlight-ranking.enabled`, so turn it on again. Until you do, omp ranks with Stencil Cloud if Spotlight Experiment is on.
+
+**Updating from v0.4 or v0.5.0:** the default model is now Qwen3 1.7B, a 3.4 GB download if you do not have it. To keep Granite, run `/local-spotlight-ranking granite-4.0-1b`.
 
 Start a new omp session, then turn on **Local Spotlight Ranking** at the top of `/settings` → **Tools**, or run:
 
@@ -74,18 +76,19 @@ Start a new omp session, then turn on **Local Spotlight Ranking** at the top of 
 
 ### Choose the model
 
-Pick one under **Local Spotlight Ranking: Model** in `/settings` → **Tools**, or run `/local-spotlight-ranking granite-4.0-1b` or `/local-spotlight-ranking qwen3.5-0.8b`.
+Pick one under **Local Spotlight Ranking: Model** in `/settings` → **Tools**, or run `/local-spotlight-ranking qwen3-1.7b`, `/local-spotlight-ranking granite-4.0-1b` or `/local-spotlight-ranking qwen3.5-0.8b`.
 
-| | Granite 4.0 1B (default) | Qwen3.5 0.8B |
-|---|---|---|
-| Finds a function | 81% | 68% |
-| Finds one line | 93% | 79% |
-| Finds the error in a log | 100% | 100% |
-| Median time | 268 ms | 243 ms |
-| Download | 3.3 GB | 1.7 GB |
-| GPU memory | 3.4 GB | 2.0 GB |
+| | Qwen3 1.7B (default) | Granite 4.0 1B | Qwen3.5 0.8B |
+|---|---|---|---|
+| Finds a function | 75% | 81% | 68% |
+| Finds one line | 95% | 93% | 79% |
+| Finds the error in a log | 100% | 100% | 100% |
+| New tokens in omp against no Spotlight | −34% | −7% | −14% |
+| Median time | 196 ms | 268 ms | 243 ms |
+| Download | 3.4 GB | 3.3 GB | 1.7 GB |
+| GPU memory | 3.6 GB | 3.4 GB | 2.0 GB |
 
-Take Granite unless GPU memory is tight: it finds more of the relevant lines. That has not been shown to change how many tokens omp uses or how many bugs it fixes, see [the benchmarks](#tokens-and-model-calls-in-omp). Changing the model restarts the server, and all sessions share the one chosen last.
+Take Qwen3 1.7B unless GPU memory is tight. It finds about as much as Granite, ranks typical outputs faster, and used fewer new tokens in [the omp benchmark](#tokens-and-model-calls-in-omp). Granite is faster on very long, number-heavy logs, which Qwen3 splits into more tokens. Every model fixed all the bugs. Changing the model restarts the server, and all sessions share the one chosen last.
 
 All sessions share one server. It starts when needed and exits after 30 minutes without a request.
 
@@ -130,7 +133,7 @@ omp config set spotlight.url http://127.0.0.1:8791/v1/spotlight
 
 ## How it works
 
-The server reads the output with the first 33 of 40 layers of Granite 4.0 1B (or 16 of 24 of Qwen3.5 0.8B), followed by the question omp is asking. It generates no text. Four attention heads (one for Qwen) show which lines the model looks back at, and those lines score highest. `calibrate.py` picked the heads on separate samples.
+The server reads the output with the first 21 of 28 layers of Qwen3 1.7B (33 of 40 for Granite 4.0 1B, 16 of 24 for Qwen3.5 0.8B), followed by the question omp is asking. It generates no text. Four attention heads (one for Qwen3.5) show which lines the model looks back at, and those lines score highest. `calibrate.py` picked the heads on separate samples.
 
 ## Benchmarks
 
@@ -140,21 +143,21 @@ How much of the relevant text survives when only the top 25% of lines are kept, 
 
 | Method | Find a function | Find one line | Find the error in a log |
 |---|---|---|---|
-| **Local ranking (Granite 4.0 1B)** | **81%** | **93%** | **100%** |
+| **Local ranking (Qwen3 1.7B)** | **75%** | **95%** | **100%** |
 | Keyword search (BM25) | 45% | 53% | 13% |
 | Keep start and end | 15% | 23% | 10% |
 
-Median 268 ms, slowest 475 ms, peak GPU memory 3.4 GB, on an RTX 3080 Ti.
+Median 196 ms, slowest 444 ms, peak GPU memory 3.6 GB, on an RTX 3080 Ti.
 
 **Method.** Function and single-line samples are 300-line windows of Python standard library code. The question is the function's docstring or a line's comment, which is removed from the text. Log samples are generated noise with a real-looking error planted inside. The heads were chosen on different modules and different errors from the ones tested. Python's standard library is probably in the model's training data, and the logs are synthetic, so expect lower scores on your own code.
 
-Reproduce with `uv run calibrate.py`. This also rewrites `heads-granite-4.0-1b.json`.
+Reproduce with `uv run calibrate.py`. This also rewrites `heads-qwen3-1.7b.json`.
 
 **Compared with a cloud chat model.** On the same samples, asking `subq-savant-1.4-free` at low effort to pick the lines scored 90% (function), 84% (one line) and 100% (log). It took a median of 3.4 s and up to 47.9 s, against omp's 5-second limit. `eval_chat.py` runs this comparison and sends the samples to OpenCode; its [saved answers](bench/results/savant-low.json) are included.
 
 ### All models tested
 
-The plugin offers two of these: Granite 4.0 1B (the default) and Qwen3.5 0.8B. Cloud models such as Jev come from [your providers](#rank-with-a-cloud-model). The rest were only tested.
+The plugin offers three of these: Qwen3 1.7B (the default), Granite 4.0 1B and Qwen3.5 0.8B. Cloud models such as Jev come from [your providers](#rank-with-a-cloud-model). The rest were only tested.
 
 In all three charts, no Spotlight is the zero point: it loses no text, adds no time and cuts nothing.
 
@@ -170,8 +173,8 @@ The time is for ranking only, not a whole omp task. The last chart shows how muc
 |---|---|---|---|---|---|
 | [Jev 1.16](bench/results/model-jev-1.16.json) | 95% | 98% | 100% | 425 ms | none |
 | [Jev 1.14](bench/results/model-jev-1.14.json) | 95% | 95% | 100% | 381 ms | none |
-| [Granite 4.0 1B (default)](bench/results/model-granite-1B.json) | 81% | 93% | 100% | 268 ms | 3.4 GB |
-| [Qwen3 1.7B](bench/results/model-1.7B.json) | 75% | 95% | 100% | 196 ms | 3.6 GB |
+| [Granite 4.0 1B (option)](bench/results/model-granite-1B.json) | 81% | 93% | 100% | 268 ms | 3.4 GB |
+| [Qwen3 1.7B (default)](bench/results/model-1.7B.json) | 75% | 95% | 100% | 196 ms | 3.6 GB |
 | [Qwen3 0.6B](bench/results/model-0.6B.json) | 76% | 90% | 100% | 153 ms | 1.7 GB |
 | [Qwen3.5 2B](bench/results/model-3.5-2B.json) | 79% | 82% | 100% | 275 ms | 3.7 GB |
 | [Qwen2.5-Coder 1.5B](bench/results/model-coder-1.5B.json) | 76% | 84% | 95% | 235 ms | 3.1 GB |
@@ -182,28 +185,28 @@ The time is for ranking only, not a whole omp task. The last chart shows how muc
 | [jina-reranker-v3](bench/results/model-jina-v3.json) | 61% | 75% | 79% | 337 ms | 1.5 GB |
 | [OpenProvence xsmall](bench/results/model-open-provence.json) | 83% | 74% | 43% | 38 ms | 2.4 GB |
 
-Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps more of the functions (29 samples better, 13 worse, 18 the same), ties on single lines and takes about a third longer. Overall the two are close.
+Against Qwen3 1.7B, Granite 4.0 1B, the default in v0.4 and v0.5.0, keeps more of the functions (29 samples better, 13 worse, 18 the same), ties on single lines and takes about a third longer. Overall the two are close.
 
-"Start and end" is a simple cut, not omp's own rules. Timings come from more than one session on the same GPU. Redraw the charts with `uv run bench/charts.py`. The log test is too easy to separate the better models. Heads were chosen the same way for each Granite and Qwen model. Reproduce with, for example, `uv run calibrate.py 1.7B`.
+"Start and end" is a simple cut, not omp's own rules. Timings come from more than one session on the same GPU. Redraw the charts with `uv run bench/charts.py`. The log test is too easy to separate the better models. Heads were chosen the same way for each Granite and Qwen model. Reproduce with, for example, `uv run calibrate.py granite-1B`.
 
 **Qwen3.5.** The times of both sizes are not their best, because the optional `flash-linear-attention` and `causal_conv1d` libraries were not installed. Only one in four of their layers has the full attention that ranking needs, which probably explains their lower scores.
 
 ### Compared with other local rerankers
 
-[SWE-Pruner](https://huggingface.co/ayanami-kitasan/code-pruner), [OpenProvence xsmall](https://huggingface.co/hotchpotch/open-provence-reranker-xsmall-v1) and [jina-reranker-v3](https://huggingface.co/jinaai/jina-reranker-v3) are published models made for ranking or trimming text. Inside omp, [none of them was clearly better than Granite](#tokens-and-model-calls-in-omp). In the ranking test, on the same 161 samples:
+[SWE-Pruner](https://huggingface.co/ayanami-kitasan/code-pruner), [OpenProvence xsmall](https://huggingface.co/hotchpotch/open-provence-reranker-xsmall-v1) and [jina-reranker-v3](https://huggingface.co/jinaai/jina-reranker-v3) are published models made for ranking or trimming text. Inside omp, [none of them was clearly better than Qwen3 1.7B](#tokens-and-model-calls-in-omp). In the ranking test, on the same 161 samples:
 
-| | Granite 4.0 1B (default) | SWE-Pruner | jina-reranker-v3 | OpenProvence xsmall |
+| | Qwen3 1.7B (default) | SWE-Pruner | jina-reranker-v3 | OpenProvence xsmall |
 |---|---|---|---|---|
-| Relevant text kept in the top 25% of lines | **91%** | 77% | 72% | 67% |
-| Text that can be cut while 90% of the relevant lines survive | **73%** | 34% | 39% | 28.5% |
-| Median time | 268 ms | 172 ms | 337 ms | **38 ms** |
-| Slowest | 475 ms | 9,431 ms | 509 ms | **359 ms** |
-| Peak GPU memory | 3.4 GB | 5.3 GB | **1.5 GB** | 2.4 GB |
+| Relevant text kept in the top 25% of lines | **90%** | 77% | 72% | 67% |
+| Text that can be cut while 90% of the relevant lines survive | **69%** | 34% | 39% | 28.5% |
+| Median time | 196 ms | 172 ms | 337 ms | **38 ms** |
+| Slowest | 444 ms | 9,431 ms | 509 ms | **359 ms** |
+| Peak GPU memory | 3.6 GB | 5.3 GB | **1.5 GB** | 2.4 GB |
 | Licence | Apache 2.0 | MIT | CC BY-NC 4.0 (no commercial use) | MIT |
 
-Granite did best overall, but SWE-Pruner, which is made for code, found more of the functions (92% against 81%). It was much weaker on single lines and logs.
+Qwen3 1.7B did best overall, but SWE-Pruner, which is made for code, and OpenProvence found more of the functions (92% and 83% against 75%). Both were much weaker on single lines and logs.
 
-The comparison favours Granite. Its attention heads were chosen on the same three kinds of sample, from different files, while these three were used as published. Each got the same question as Granite. SWE-Pruner ran without its padding to 8,192 tokens, which the model masks out anyway. jina-reranker-v3 got one line per document, 64 at a time. OpenProvence got one line per sentence. SWE-Pruner's slowest time came when the GPU, shared with other programs, had run out of free memory.
+The comparison favours Qwen3 1.7B. Its attention heads were chosen on the same three kinds of sample, from different files, while these three were used as published. Each got the same question as Qwen3 1.7B. SWE-Pruner ran without its padding to 8,192 tokens, which the model masks out anyway. jina-reranker-v3 got one line per document, 64 at a time. OpenProvence got one line per sentence. SWE-Pruner's slowest time came when the GPU, shared with other programs, had run out of free memory.
 
 They need their own packages, so reproduce with `uv run --script eval_rerankers.py swe-pruner`, `jina-v3` or `open-provence`. This keeps them out of the plugin's environment. It runs the models' own code, fixed to the versions that were reviewed.
 
@@ -240,7 +243,7 @@ New tokens are input the provider had not cached, plus output. Cache re-reads ar
 |---|---|---|---|---|---|---|---|
 | No Spotlight | 506 k |  | 3.00 M |  | 221 |  | 20 of 20 |
 | Jev 1.14 | 333 k | −34% (−46% to −21%) | 3.26 M | +9% (−10% to +30%) | 261 | +18% (+4% to +34%) | 20 of 20 |
-| Qwen3 1.7B | 333 k | −34% (−45% to −21%) | 3.38 M | +13% (−6% to +37%) | 262 | +19% (+4% to +35%) | 20 of 20 |
+| Qwen3 1.7B (default) | 333 k | −34% (−45% to −21%) | 3.38 M | +13% (−6% to +37%) | 262 | +19% (+4% to +35%) | 20 of 20 |
 | jina-reranker-v3 | 361 k | −29% (−41% to −14%) | 3.21 M | +7% (−9% to +26%) | 254 | +15% (+3% to +28%) | 20 of 20 |
 | Qwen3.5 2B | 366 k | −28% (−39% to −14%) | 3.54 M | +18% (−2% to +42%) | 276 | +25% (+9% to +43%) | 20 of 20 |
 | Qwen3 0.6B | 381 k | −25% (−37% to −10%) | 3.51 M | +17% (0% to +37%) | 278 | +26% (+13% to +40%) | 20 of 20 |
@@ -249,12 +252,12 @@ New tokens are input the provider had not cached, plus output. Cache re-reads ar
 | Trimming, no ranking | 396 k | −22% (−35% to −7%) | 3.71 M | +24% (+2% to +49%) | 275 | +24% (+9% to +41%) | 20 of 20 |
 | Qwen3.5 0.8B (option) | 433 k | −14% (−34% to +10%) | 3.71 M | +24% (+1% to +52%) | 284 | +29% (+12% to +46%) | 20 of 20 |
 | Jev 1.16 | 449 k | −11% (−31% to +13%) | 3.06 M | +2% (−18% to +25%) | 254 | +15% (0% to +32%) | 20 of 20 |
-| Granite 4.0 1B (default) | 471 k | −7% (−30% to +22%) | 3.41 M | +14% (−7% to +37%) | 284 | +29% (+14% to +45%) | 20 of 20 |
+| Granite 4.0 1B (option) | 471 k | −7% (−30% to +22%) | 3.41 M | +14% (−7% to +37%) | 284 | +29% (+14% to +45%) | 20 of 20 |
 | OpenProvence xsmall | 481 k | −5% (−26% to +20%) | 3.43 M | +14% (−8% to +39%) | 267 | +21% (+6% to +36%) | 20 of 20 |
 
 Likely ranges are 95%, from resampling the runs of each bug.
 
-**Every setup used fewer new tokens than no Spotlight,** by 5% to 34%. For eight of the twelve the likely range is below zero. For Granite 4.0 1B, Jev 1.16, Qwen3.5 0.8B and OpenProvence it is not. A provider sometimes misses its cache and counts old context as new, which adds noise. Three of the 20 Granite runs supply 38% of its uncached input, probably for this reason.
+**Every setup used fewer new tokens than no Spotlight,** by 5% to 34%. For eight of the twelve the likely range is below zero. For Granite 4.0 1B, Jev 1.16, Qwen3.5 0.8B and OpenProvence it is not. A provider sometimes misses its cache and counts old context as new, which adds noise. In a separate check, 9 of 539 follow-up calls lost much of their cached context although omp had resent the earlier messages unchanged, with Spotlight on and off. Three of the 20 Granite runs supply 38% of its uncached input, probably for this reason.
 
 **Part of the trimming result rests on one bug.** Without the fuel bug, trimming alone used 10% fewer new tokens (−24% to +6%), which is within the noise. Qwen3 1.7B, Jev 1.14 and the others with a clear saving keep it whichever single bug is left out.
 
@@ -264,7 +267,9 @@ Likely ranges are 95%, from resampling the runs of each bug.
 
 **No ranker clearly beats trimming alone.** Against trimming without ranking, Jev 1.14 and Qwen3 1.7B each used 16% fewer new tokens (likely ranges −29% to −1% and −28% to 0%). With eleven rankers tested, results that close to zero could be luck. Granite 4.0 1B used 19% more (−9% to +53%) and Jev 1.16 13% more (−10% to +42%), both within the noise.
 
-**The result depends on the coding model.** In [earlier runs](bench/results/omp-runs-savant.json) of the same four bugs with `subq-savant-1.4-free`, every setup used 18% to 37% fewer new tokens, and most also re-read less and made fewer calls. With Granite, new tokens fell by 19% (−33% to −2%) and re-reads by 26% (−37% to −10%). One bug, the lap glitch, supplied all of the drop in re-reads and about half of the drop in new tokens for Granite, because runs without Spotlight sometimes became very long there. DeepSeek V4.1 Flash had no such runs, so measure it with your own model.
+**Qwen3 1.7B is the default because of these runs.** It used 29% fewer new tokens than Granite 4.0 1B (−45% to −7%). That is not proof that its ranking is better: the three costly Granite runs above explain much of the gap, the two were compared only after the results were known, and in the earlier runs below the gap was 9% (−24% to +10%), within the noise.
+
+**The result depends on the coding model.** In [earlier runs](bench/results/omp-runs-savant.json) of the same four bugs with `subq-savant-1.4-free`, every setup used 18% to 37% fewer new tokens, and most also re-read less and made fewer calls. With Qwen3 1.7B, new tokens fell by 26% (−37% to −13%) and re-reads by 19% (−33% to 0%). One bug, the lap glitch, supplied all of the drop in re-reads: without it new tokens fell by 16% and re-reads rose by 9%, because runs without Spotlight sometimes became very long there. DeepSeek V4.1 Flash had no such runs, so measure it with your own model.
 
 Each round ran every setup once before the next round, so changes in the cloud model over the day affect them alike. Four batches were run again at the end, because ranking was too slow when they were due. Of 975 rankings, 5 failed, and those outputs were trimmed without ranking. Qwen2.5-Coder 1.5B and Granite 4.0 350M were not run in omp. [Raw numbers](bench/results/omp-runs.json).
 
@@ -297,10 +302,10 @@ uv run smoke.py         # real model, needs the server running
 ## Limits
 
 - **Sharing the GPU makes ranking slow.** A game or another model can push it past omp's 5-second limit, and omp then trims without ranking. The server also slows the other program, so while gaming use a [preferred server](#use-a-faster-machine-on-your-network) or turn it off, which switches to Stencil if Spotlight Experiment is on.
-- **Macs are experimental.** The server and ranking ran on a small Apple Silicon test machine from GitHub, but about 3,000 tokens took 7.3 seconds there with the earlier Qwen3 1.7B, which is past the same limit. Granite has not been measured on a Mac and is slower than that model on an NVIDIA GPU. Faster Macs have not been measured, and the plugin has not been tried inside omp on a Mac. If yours is too slow, use a [preferred server](#use-a-faster-machine-on-your-network) with an NVIDIA GPU.
-- **Very long outputs** are right at that limit: 3,000 log lines took 4.8 seconds with Granite and 5.1 with Qwen3.5 0.8B. The server gives up on an output once it is clearly going to miss the limit, so other sessions are not held up, and omp trims that output without ranking.
+- **Macs are experimental.** The server and ranking ran on a small Apple Silicon test machine from GitHub, but about 3,000 tokens took 7.3 seconds there with Qwen3 1.7B, which is past the same limit. The other models and faster Macs have not been measured, and the plugin has not been tried inside omp on a Mac. If yours is too slow, use a [preferred server](#use-a-faster-machine-on-your-network) with an NVIDIA GPU.
+- **Very long outputs** are right at that limit: 3,000 log lines full of numbers took 5.1 seconds with Qwen3 1.7B, 4.0 to 4.8 with Granite and 5.1 with Qwen3.5 0.8B, and longer when another program was using the GPU. The server gives up on an output once it is clearly going to miss the limit, so other sessions are not held up, and omp trims that output without ranking.
 - **All sessions share one server**, which ranks one output at a time. A request that has waited 4 seconds is dropped, and omp trims that output without ranking.
-- **Ranking can miss.** In the function test Granite dropped about a fifth of the relevant lines and Qwen3.5 0.8B about a third.
+- **Ranking can miss.** In the function test Qwen3 1.7B dropped about a quarter of the relevant lines, Granite a fifth and Qwen3.5 0.8B about a third.
 - **The settings rows use an omp internal**, so an omp update could hide them or stop the plugin from loading.
 
 ## Licence

@@ -32,12 +32,12 @@
 <rect x="455.0" y="152" width="25.6" height="26" fill="#bc4c00"/>
 <path d="M425.9 165H545.5M425.9 160v10M545.5 160v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
 <text x="742" y="170" text-anchor="end" font-weight="600">+9%</text>
-<text x="195" y="208" text-anchor="end">Qwen3 1.7B</text>
-<rect x="455.0" y="190" width="37.6" height="26" fill="#4c8dd6"/>
+<text x="195" y="208" text-anchor="end">Qwen3 1.7B (default)</text>
+<rect x="455.0" y="190" width="37.6" height="26" fill="#1a7f37"/>
 <path d="M435.7 203H565.6M435.7 198v10M565.6 198v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
 <text x="742" y="208" text-anchor="end" font-weight="600">+13%</text>
-<text x="195" y="246" text-anchor="end">Granite 4.0 1B (default)</text>
-<rect x="455.0" y="228" width="40.8" height="26" fill="#1a7f37"/>
+<text x="195" y="246" text-anchor="end">Granite 4.0 1B (option)</text>
+<rect x="455.0" y="228" width="40.8" height="26" fill="#4c8dd6"/>
 <path d="M435.2 241H567.3M435.2 236v10M567.3 236v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
 <text x="742" y="246" text-anchor="end" font-weight="600">+14%</text>
 <text x="195" y="284" text-anchor="end">OpenProvence xsmall</text>

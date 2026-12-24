@@ -15,8 +15,8 @@ HERE = pathlib.Path(__file__).parent
 RESULTS = HERE / "results"
 CHARTS = HERE / "charts"
 MODELS = {
-    "granite-1B": "Granite 4.0 1B (default)",
-    "1.7B": "Qwen3 1.7B",
+    "granite-1B": "Granite 4.0 1B (option)",
+    "1.7B": "Qwen3 1.7B (default)",
     "0.6B": "Qwen3 0.6B",
     "3.5-2B": "Qwen3.5 2B",
     "coder-1.5B": "Qwen2.5-Coder 1.5B",
@@ -123,7 +123,7 @@ def kept(facts, method):
 
 def main():
     facts = {key: load(f"model-{key}") for key in MODELS}
-    colour = lambda key: USED if key == "granite-1B" else CLOUD if key in JEV else OTHER
+    colour = lambda key: USED if key == "1.7B" else CLOUD if key in JEV else OTHER
 
     quality = [(MODELS[key], kept(facts[key], "scores" if key in RERANKERS else "attention"), colour(key)) for key in MODELS]
     quality += [("Keyword search", kept(facts["1.7B"], "bm25"), NO_MODEL), ("Start and end", kept(facts["1.7B"], "head+tail"), NO_MODEL)]

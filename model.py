@@ -14,10 +14,11 @@ class Model(NamedTuple):
 
 HERE = pathlib.Path(__file__).parent
 MODELS = {
+    "qwen3-1.7b": Model("Qwen/Qwen3-1.7B-Base", "ea980cb0a6c2ae4b936e82123acc929f1cec04c1", HERE / "heads-qwen3-1.7b.json"),
     "granite-4.0-1b": Model("ibm-granite/granite-4.0-1b-base", "15148e99f8ca689325e2067ba282b23dec6670c7", HERE / "heads-granite-4.0-1b.json"),
     "qwen3.5-0.8b": Model("Qwen/Qwen3.5-0.8B-Base", "dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68", HERE / "heads-qwen3.5-0.8b.json"),
 }
-DEFAULT = "granite-4.0-1b"
+DEFAULT = "qwen3-1.7b"
 FILES = ("config.json", "tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt")
 WEIGHTS = ("model.safetensors",)
 QWEN35_WEIGHTS = ("model.safetensors.index.json", "model.safetensors-00001-of-00001.safetensors")

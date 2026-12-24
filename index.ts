@@ -32,7 +32,8 @@ const SETTING = "local-spotlight-ranking.enabled";
 const PREFERRED_SETTING = "local-spotlight-ranking.preferredUrl";
 const MODEL_SETTING = "local-spotlight-ranking.model";
 const LOCAL_MODELS = [
-	{ value: "granite-4.0-1b", label: "Granite 4.0 1B", description: "Finds the relevant lines most often; 3.3 GB download, 3.4 GB of GPU memory" },
+	{ value: "qwen3-1.7b", label: "Qwen3 1.7B", description: "Fewest new tokens in the omp benchmark; 3.4 GB download, 3.6 GB of GPU memory" },
+	{ value: "granite-4.0-1b", label: "Granite 4.0 1B", description: "Finds slightly more of the relevant lines, but slower; 3.3 GB download, 3.4 GB of GPU memory" },
 	{ value: "qwen3.5-0.8b", label: "Qwen3.5 0.8B", description: "Misses more lines; 1.7 GB download, 2 GB of GPU memory" },
 ];
 const isLocal = (model: string) => LOCAL_MODELS.some(({ value }) => value === model);
@@ -57,7 +58,7 @@ const cfgEnabled =
 			tab: "tools",
 			label: "Local Spotlight Ranking",
 			description:
-				"Rank tool output with the model chosen below instead of Stencil Cloud. With a local model, all sessions share one server, which holds 2 to 3.5 GB of GPU memory. Off, omp's Spotlight sends tool output to Stencil Cloud if Spotlight Experiment is on",
+				"Rank tool output with the model chosen below instead of Stencil Cloud. With a local model, all sessions share one server, which holds 2 to 3.6 GB of GPU memory. Off, omp's Spotlight sends tool output to Stencil Cloud if Spotlight Experiment is on",
 		},
 	});
 

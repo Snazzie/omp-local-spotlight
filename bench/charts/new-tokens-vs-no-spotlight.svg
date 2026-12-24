@@ -16,8 +16,8 @@
 <rect x="290.7" y="76" width="164.3" height="26" fill="#bc4c00"/>
 <path d="M233.8 89H355.1M233.8 84v10M355.1 84v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
 <text x="742" y="94" text-anchor="end" font-weight="600">-34%</text>
-<text x="195" y="132" text-anchor="end">Qwen3 1.7B</text>
-<rect x="291.0" y="114" width="164.0" height="26" fill="#4c8dd6"/>
+<text x="195" y="132" text-anchor="end">Qwen3 1.7B (default)</text>
+<rect x="291.0" y="114" width="164.0" height="26" fill="#1a7f37"/>
 <path d="M237.8 127H355.6M237.8 122v10M355.6 122v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
 <text x="742" y="132" text-anchor="end" font-weight="600">-34%</text>
 <text x="195" y="170" text-anchor="end">jina-reranker-v3</text>
@@ -52,8 +52,8 @@
 <rect x="401.2" y="418" width="53.8" height="26" fill="#bc4c00"/>
 <path d="M305.7 431H517.3M305.7 426v10M517.3 426v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
 <text x="742" y="436" text-anchor="end" font-weight="600">-11%</text>
-<text x="195" y="474" text-anchor="end">Granite 4.0 1B (default)</text>
-<rect x="421.8" y="456" width="33.2" height="26" fill="#1a7f37"/>
+<text x="195" y="474" text-anchor="end">Granite 4.0 1B (option)</text>
+<rect x="421.8" y="456" width="33.2" height="26" fill="#4c8dd6"/>
 <path d="M310.8 469H560.5M310.8 464v10M560.5 464v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
 <text x="742" y="474" text-anchor="end" font-weight="600">-7%</text>
 <text x="195" y="512" text-anchor="end">OpenProvence xsmall</text>

@@ -1,6 +1,6 @@
 """Pick retrieval heads on labelled tool output, then compare with baselines on held-out output.
 
-usage: calibrate.py [granite-1B|3.5-0.8B|3.5-2B|granite-350M|1.7B|0.6B|coder-1.5B|coder-0.5B]    (the first two rewrite the heads the server uses)
+usage: calibrate.py [1.7B|granite-1B|3.5-0.8B|3.5-2B|granite-350M|0.6B|coder-1.5B|coder-0.5B]    (the first three rewrite the heads the server uses)
 """
 
 import ast
@@ -28,7 +28,7 @@ SIZES = {
     "granite-1B": MODELS["granite-4.0-1b"],
     "3.5-0.8B": MODELS["qwen3.5-0.8b"],
     "3.5-2B": ("Qwen/Qwen3.5-2B-Base", "b1485b2fa6dfa1287294f269f5fb618e03d52d7c", RESULTS / "heads-3.5-2B.json"),
-    "1.7B": ("Qwen/Qwen3-1.7B-Base", "ea980cb0a6c2ae4b936e82123acc929f1cec04c1", RESULTS / "heads-1.7B.json"),
+    "1.7B": MODELS["qwen3-1.7b"],
     "0.6B": ("Qwen/Qwen3-0.6B-Base", "da87bfb608c14b7cf20ba1ce41287e8de496c0cd", RESULTS / "heads-0.6B.json"),
     "coder-1.5B": ("Qwen/Qwen2.5-Coder-1.5B", "df3ce67c0e24480f20468b6ef2894622d69eb73b", RESULTS / "heads-coder-1.5B.json"),
     "coder-0.5B": ("Qwen/Qwen2.5-Coder-0.5B", "8123ea2e9354afb7ffcc6c8641d1b2f5ecf18301", RESULTS / "heads-coder-0.5B.json"),
@@ -215,7 +215,7 @@ def saved_at_90(groups):
 
 
 def main():
-    size = sys.argv[1] if len(sys.argv) > 1 else "granite-1B"
+    size = sys.argv[1] if len(sys.argv) > 1 else "1.7B"
     model, revision, heads_file = SIZES[size]
     folder = fetch(model, revision)
     rng = random.Random(7)
