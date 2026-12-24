@@ -3,6 +3,7 @@
 import gzip
 import json
 import random
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -41,14 +42,27 @@ for encoding, pack in (("gzip", gzip.compress), ("zstd", zstandard.compress)):
     assert status == 200 and len(packed["answers"]["why"]["scores"]) == len(lines), encoding
 
 rng = random.Random(5)
-long = [f"{i} GET /api/item/{rng.randint(1, 10**6)} 200 {rng.randint(1, 90)}ms" for i in range(3000)]
-long[2100] = "FATAL: could not open /etc/app/key.pem: Permission denied"
+long = [f"{i} GET /api/item/{rng.randint(1, 10**6)} 200 {rng.randint(1, 90)}ms" for i in range(700)]
+long[490] = "FATAL: could not open /etc/app/key.pem: Permission denied"
 began = time.perf_counter()
 status, answer = post(body_of(long, {"why": "To get why the service died, the key line is: `"}))
 seconds = time.perf_counter() - began
+assert status == 200, answer
 scores = answer["answers"]["why"]["scores"]
-rank = sorted(range(len(long)), key=lambda i: -scores[i]).index(2100) + 1
+rank = sorted(range(len(long)), key=lambda i: -scores[i]).index(490) + 1
 print(f"long input: {answer['usage']['input_tokens']} tokens, {seconds:.2f} s, planted line ranked {rank}/{len(long)}")
+
+huge, given_up = body_of(long * 20, {"why": "To get why the service died, the key line is: `"}), []
+began = time.perf_counter()
+worker = threading.Thread(target=lambda: given_up.append((post(huge), time.perf_counter() - began)))
+worker.start()
+time.sleep(0.2)
+status, _ = post(plain)
+seconds = time.perf_counter() - began
+worker.join()
+((refused, reason), gave_up_after), = given_up
+print(f"huge input: {refused} {reason} after {gave_up_after:.2f} s; request behind it: {status} after {seconds:.2f} s")
+assert (refused, reason, status) == (503, {"error": "too_slow"}, 200)
 
 for bad in (b"{", b"[]", body_of([], {"q": "?"}), body_of(["a"], {})):
     assert post(bad)[0] == 400, bad

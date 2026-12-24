@@ -1,10 +1,13 @@
 import copy
 import json
+import time
 
 import torch
 import torch.nn.functional as F
 from transformers import AttentionInterface, AutoModelForCausalLM, AutoTokenizer, DynamicCache
 
+# Window times vary by about a third, so a request is given up only if it would miss even at a faster pace.
+FASTER_PACE = 0.7
 KINDS = ("last_sum", "last_max", "mean_sum", "mean_max")
 MAX_ITEM_TOKENS = 256
 WINDOW_TOKENS = 8000
@@ -115,15 +118,26 @@ class Scorer:
             used += size
         yield window
 
-    def score(self, items, probes, context=""):
-        """Per probe, one 0-1 score per item; and the tokens read."""
+    def score(self, items, probes, context="", deadline=None):
+        """Per probe, one 0-1 score per item; and the tokens read.
+
+        Raises TimeoutError once the items left clearly cannot be read by the deadline (time.monotonic)."""
         asked = list(probes) if self.mode == "raw" else [*probes, BLANK_PROBE]
-        parts, tokens = [[] for _ in asked], 0
-        for window in self.windows(items):
+        parts, tokens, read = [[] for _ in asked], 0, 0
+        windows = list(self.windows(items))
+        began = time.monotonic()
+        for window in windows:
             found, count = self.features(window, asked, context)
             for part, attention in zip(parts, found):
                 part.append(attention[self.layers, self.kind, self.heads])
             tokens += count
+            read += len(window)
+            if deadline is not None and read < len(items):
+                # The GPU runs behind Python, so without waiting for it every window would look instant.
+                torch.accelerator.synchronize()
+                now = time.monotonic()
+                if now + FASTER_PACE * (now - began) * (len(items) - read) / read > deadline:
+                    raise TimeoutError(f"read {read}")
         found = [torch.cat(part, -1) for part in parts]
         return [combine(answer, found[-1], self.mode).tolist() for answer in found[: len(probes)]], tokens
 

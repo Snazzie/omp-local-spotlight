@@ -286,7 +286,8 @@ uv run smoke.py         # real model, needs the server running
 
 - **Sharing the GPU makes ranking slow.** A game or another model can push it past omp's 5-second limit, and omp then trims without ranking. The server also slows the other program, so while gaming use a [preferred server](#use-a-faster-machine-on-your-network) or turn it off, which switches to Stencil if Spotlight Experiment is on.
 - **Macs are experimental.** The server and ranking ran on a small Apple Silicon test machine from GitHub, but about 3,000 tokens took 7.3 seconds there with the earlier Qwen3 1.7B, which is past the same limit. Granite has not been measured on a Mac and is slower than that model on an NVIDIA GPU. Faster Macs have not been measured, and the plugin has not been tried inside omp on a Mac. If yours is too slow, use a [preferred server](#use-a-faster-machine-on-your-network) with an NVIDIA GPU.
-- **Very long outputs** are right at that limit: 3,000 log lines took 4.8 seconds with Granite and 5.1 with Qwen3.5 0.8B.
+- **Very long outputs** are right at that limit: 3,000 log lines took 4.8 seconds with Granite and 5.1 with Qwen3.5 0.8B. The server gives up on an output once it is clearly going to miss the limit, so other sessions are not held up, and omp trims that output without ranking.
+- **All sessions share one server**, which ranks one output at a time. A request that has waited 4 seconds is dropped, and omp trims that output without ranking.
 - **Ranking can miss.** In the function test Granite dropped about a fifth of the relevant lines and Qwen3.5 0.8B about a third.
 - **The settings rows use an omp internal**, so an omp update could hide them or stop the plugin from loading.
 

@@ -17,8 +17,10 @@ PORT = 8791
 MAX_BODY = 32 * 1024 * 1024
 FIELD_CHARS = 2000
 IDLE_EXIT_SECONDS = 30 * 60
-# omp stops waiting after 5 s, so a request still queued by then would be scored for nobody.
-QUEUE_SECONDS = 3
+# omp stops waiting after 5 s, so an answer later than that is for nobody and only holds up other sessions.
+ANSWER_SECONDS = 5
+# Most rankings take under a second, so one that starts by now can still arrive in time.
+QUEUE_SECONDS = 4
 
 
 def context_of(state, source):
@@ -93,6 +95,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_POST(self):
+        arrived = time.monotonic()
         if self.path == "/shutdown" and self.may_control() and not self.server.shared:
             self.reply(200, {})
             self.wfile.flush()
@@ -126,12 +129,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.scorer is None:
             self.server.need_model.set()
             return self.busy()
-        if not self.server.gpu.acquire(timeout=QUEUE_SECONDS):
+        if not self.server.gpu.acquire(timeout=max(0, arrived + QUEUE_SECONDS - time.monotonic())):
             print(f"busy: dropped {len(items)} items", flush=True)
             return self.reply(503, {"error": "busy"}, {"Retry-After": "2"})
         try:
             began = time.perf_counter()
-            scores, tokens = self.server.scorer.score(items, list(probes.values()), context)
+            scores, tokens = self.server.scorer.score(items, list(probes.values()), context, arrived + ANSWER_SECONDS)
+        except TimeoutError as error:
+            print(f"too slow: dropped {len(items)} items, {error}, {(time.perf_counter() - began) * 1000:.0f} ms", flush=True)
+            return self.reply(503, {"error": "too_slow"})
         finally:
             self.server.gpu.release()
         answers = {name: {"scores": values} for name, values in zip(probes, scores)}

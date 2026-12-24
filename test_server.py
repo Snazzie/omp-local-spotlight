@@ -23,9 +23,11 @@ class StubScorer:
     def __init__(self, folder, heads_file):
         assert (folder, heads_file) == ("folder of stub", "stub heads")
 
-    def score(self, items, probes, context=""):
+    def score(self, items, probes, context="", deadline=None):
         if items[0] == "slow":
             time.sleep(server.QUEUE_SECONDS + 1.5)
+        if items[0] == "huge" and time.monotonic() + 60 > deadline:
+            raise TimeoutError("read 0")
         return [[1.0] * len(items) for _ in probes], len(items)
 
 
@@ -125,6 +127,11 @@ class ServerTest(unittest.TestCase):
         self.assertEqual((status, json.loads(body)), (503, {"error": "busy"}))
         worker.join()
         self.assertEqual(slow, [200])
+        self.assertEqual(ask("after")[0], 200)
+
+    def test_gives_up_on_request_too_long_to_answer_then_recovers(self):
+        status, body = ask("huge")
+        self.assertEqual((status, json.loads(body)), (503, {"error": "too_slow"}))
         self.assertEqual(ask("after")[0], 200)
 
     def test_uses_preferred_machine_and_falls_back_when_it_stops(self):
