@@ -1,6 +1,7 @@
-"""Score Jev on the held-out line-ranking samples. Asks about every line of a sample in one request.
+"""Score Jev, or another System One model OpenCode offers, on the held-out line-ranking samples.
 
-This sends the samples (Python standard library code and made-up logs) to OpenCode's cloud.
+Asks about every line of a sample in one request. This sends the samples (Python standard library
+code and made-up logs) to OpenCode's cloud.
 
 usage: eval_jev.py MODEL    (OPENCODE_API_KEY set, unless every answer is already saved)
 """
@@ -15,26 +16,34 @@ import time
 import urllib.error
 import urllib.request
 
+import cloud
 from calibrate import CALIBRATION_FAILURES, CALIBRATION_MODULES, HELDOUT_FAILURES, HELDOUT_MODULES, auc, recall, samples, saved_at_90, text_needed
 
-URL = "https://opencode.ai/inference/go/systemone/v1/systemone"
-LIST_PRICE_PER_MILLION = 0.042
+
+LISTINGS = {"OpenCode Go": "https://opencode.ai/inference/go/v1/models", "OpenCode": "https://opencode.ai/inference/v1/models"}
 
 
-def ask(model, lines, question):
-    state = f"Goal: {question}\n\nTool output:\n" + "\n".join(f"{i}: {line}" for i, line in enumerate(lines, 1))
-    questions = {f"l{i}": {"type": "noul", "instructions": f"Is line {i} one of the most important lines for the goal?"} for i in range(1, len(lines) + 1)}
-    headers = {"Content-Type": "application/json", "User-Agent": "qwen-spotlight-eval/1.0", "Authorization": f"Bearer {os.environ['OPENCODE_API_KEY']}"}
-    request = urllib.request.Request(URL, json.dumps({"model": model, "state": state, "questions": questions}).encode(), headers)
+def find(model):
+    """The service offering the model, Go first, and its System One endpoint."""
+    offered = set()
+    for service, listing in LISTINGS.items():
+        request = urllib.request.Request(listing, headers={"User-Agent": "omp-local-spotlight-ranking"})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            endpoints = {entry["id"]: entry["api"]["systemone"]["base_url"] for entry in json.load(response)["data"] if "systemone" in (entry.get("api") or {})}
+        if model in endpoints:
+            return service, f"{endpoints[model]}/systemone"
+        offered |= endpoints.keys()
+    raise SystemExit(f"OpenCode does not offer {model}. System One models: {', '.join(sorted(offered))}")
+
+
+def ask(url, model, lines, question):
     began = time.perf_counter()
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            reply = json.load(response)
+        scores, tokens = cloud.ask(url, model, lines, question, os.environ["OPENCODE_API_KEY"], 60)
         return {
-            "scores": [reply["answers"][name]["noul"] for name in questions],
+            "scores": scores,
             "ms": round((time.perf_counter() - began) * 1000),
-            "tokens": reply["usage"]["input_tokens"],
-            "allowance": reply["usage"]["opencode"]["allowance"],
+            "tokens": tokens,
         }
     except urllib.error.HTTPError as error:
         raise SystemExit(f"HTTP {error.code}: {error.read().decode(errors='replace')[:300]}")
@@ -54,24 +63,23 @@ def score(rank, facts):
 
 def main():
     model = sys.argv[1]
+    service, url = find(model)
     folder = pathlib.Path(__file__).parent / "bench" / "results"
     store = folder / f"{model}.json"
     answers = json.loads(store.read_text()) if store.exists() else {}
 
     def rank(name, lines, question):
         if "scores" not in answers.get(name, {}):
-            answers[name] = ask(model, lines, question)
+            answers[name] = ask(url, model, lines, question)
             store.write_text(json.dumps(answers), encoding="utf-8")
         return answers[name]["scores"]
 
-    facts = score(rank, {"model": model, "service": "OpenCode Go"})
+    facts = score(rank, {"model": model, "service": service})
     times, tokens = [a["ms"] for a in answers.values()], sum(a["tokens"] for a in answers.values())
     facts |= {
         "median_ms": round(statistics.median(times)),
         "max_ms": max(times),
         "input_tokens": tokens,
-        "list_price_usd": round(tokens * LIST_PRICE_PER_MILLION / 1e6, 4),
-        "go_allowance_usd": round(sum(a["allowance"] for a in answers.values()), 4),
     }
     (folder / f"model-{model}.json").write_text(json.dumps(facts, indent=1), encoding="utf-8")
     print(json.dumps(facts, indent=1))

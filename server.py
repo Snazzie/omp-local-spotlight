@@ -11,9 +11,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import zstandard
 
+import cloud
 from preferred import FORWARDED, Preferred
 
 PORT = 8791
+# Cloud models get their own port, so a session set to rank locally can never reach one.
+CLOUD_PORT = 8792
+CLOUD_REQUESTS = 8
 MAX_BODY = 32 * 1024 * 1024
 FIELD_CHARS = 2000
 IDLE_EXIT_SECONDS = 30 * 60
@@ -111,6 +115,9 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             return self.reply(*((404, {"error": "not_found"}) if length <= MAX_BODY else (413, {"error": "payload_too_large"})))
         body = self.rfile.read(length)
+        if self.server.cloud and self.headers.get("Origin"):
+            # A web page could otherwise spend the provider allowance.
+            return self.reply(403, {"error": "forbidden"})
         try:
             items, probes, context = decode(body, self.headers.get("Content-Encoding"))
         except (ValueError, KeyError, TypeError, AttributeError, OSError, zstandard.ZstdError) as error:
@@ -129,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.scorer is None:
             self.server.need_model.set()
             return self.busy()
-        if not self.server.gpu.acquire(timeout=max(0, arrived + QUEUE_SECONDS - time.monotonic())):
+        if not self.server.slots.acquire(timeout=max(0, arrived + QUEUE_SECONDS - time.monotonic())):
             print(f"busy: dropped {len(items)} items", flush=True)
             return self.reply(503, {"error": "busy"}, {"Retry-After": "2"})
         try:
@@ -138,8 +145,16 @@ class Handler(BaseHTTPRequestHandler):
         except TimeoutError as error:
             print(f"too slow: dropped {len(items)} items, {error}, {(time.perf_counter() - began) * 1000:.0f} ms", flush=True)
             return self.reply(503, {"error": "too_slow"})
+        except cloud.CloudError as error:
+            print(f"failed: dropped {len(items)} items, {error}", flush=True)
+            self.reply(503, {"error": "cloud_failed"})
+            if error.bad_key:
+                # The next omp turn starts a server with the current key.
+                self.wfile.flush()
+                os._exit(1)
+            return None
         finally:
-            self.server.gpu.release()
+            self.server.slots.release()
         answers = {name: {"scores": values} for name, values in zip(probes, scores)}
         print(f"{len(items)} items, {len(probes)} questions, {tokens} tokens, {(time.perf_counter() - began) * 1000:.0f} ms", flush=True)
         self.reply(200, {"model": self.server.model, "answers": answers, "usage": {"input_tokens": tokens}})
@@ -157,6 +172,7 @@ class Server(ThreadingHTTPServer):
     choice = None
     progress = "loading"
     preferred = None
+    cloud = False
     shared = False
     last_used = 0
 
@@ -175,13 +191,45 @@ class Server(ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
-def main(model, host="127.0.0.1", prefer=None):
+def serve_cloud(model, url):
+    """model is PROVIDER/ID, url is the full System One endpoint."""
+    key = os.environ.get("RANKING_API_KEY")
+    if not key:
+        sys.exit(f"{model} needs its provider's key in RANKING_API_KEY")
+    try:
+        server = Server(("127.0.0.1", CLOUD_PORT), Handler)
+    except OSError:
+        sys.exit(f"port {CLOUD_PORT} is taken: already running")
+    server.cloud = True
+    server.choice = server.model = model
+    server.slots = threading.BoundedSemaphore(CLOUD_REQUESTS)
+    server.need_model = threading.Event()
+    server.last_used = time.monotonic()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    scorer = cloud.Scorer(url, model.split("/", 1)[1], key)
+    try:
+        scorer.score(["warm", "up"], ["ready?"], "", time.monotonic() + 30)
+    except (cloud.CloudError, TimeoutError) as error:
+        sys.exit(f"{model} is not usable: {error}")
+    server.scorer = scorer
+    print(f"ready on http://127.0.0.1:{CLOUD_PORT}/v1/spotlight", flush=True)
+    while not server.idle():
+        time.sleep(30)
+
+
+def main(model, host="127.0.0.1", prefer=None, cloud_url=None):
+    if cloud_url:
+        if host != "127.0.0.1" or prefer:
+            sys.exit(f"{model} runs in the cloud, so --host and --prefer do not apply")
+        if "/" not in model:
+            sys.exit(f"a cloud model is named PROVIDER/ID, not {model}")
+        return serve_cloud(model, cloud_url)
     try:
         server = Server((host, PORT), Handler)
     except OSError:
         sys.exit(f"port {PORT} is taken: already running")
     server.choice = model
-    server.gpu = threading.Lock()
+    server.slots = threading.BoundedSemaphore(1)
     server.need_model = threading.Event()
     server.shared = host != "127.0.0.1"
     server.last_used = time.monotonic()
@@ -214,7 +262,11 @@ if __name__ == "__main__":
     from model import DEFAULT, MODELS
 
     options = argparse.ArgumentParser()
-    options.add_argument("--model", choices=MODELS, default=DEFAULT)
+    options.add_argument("--model", default=DEFAULT, help=f"{' or '.join(MODELS)}, or PROVIDER/ID with --cloud-url")
+    options.add_argument("--cloud-url", help="System One endpoint of a cloud model, which receives the tool output")
     options.add_argument("--host", default="127.0.0.1", help="0.0.0.0 serves other machines and never exits when idle")
     options.add_argument("--prefer", help="address of a server to use while it answers")
-    main(**vars(options.parse_args()))
+    chosen = options.parse_args()
+    if not chosen.cloud_url and chosen.model not in MODELS:
+        options.error(f"{chosen.model} is not a local model ({', '.join(MODELS)})")
+    main(**vars(chosen))

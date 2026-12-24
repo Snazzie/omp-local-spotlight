@@ -9,39 +9,42 @@
 <path d="M70 162.0H730" stroke="#d1d9e0"/><text x="60" y="167.0" text-anchor="end" fill="#59636e">80%</text>
 <path d="M70 80.00000000000006H730" stroke="#d1d9e0"/><text x="60" y="85.00000000000006" text-anchor="end" fill="#59636e">100%</text>
 <text x="70.0" y="512" text-anchor="middle" fill="#59636e">0 ms</text>
-<text x="150.0" y="512" text-anchor="middle" fill="#59636e">50 ms</text>
-<text x="230.0" y="512" text-anchor="middle" fill="#59636e">100 ms</text>
-<text x="310.0" y="512" text-anchor="middle" fill="#59636e">150 ms</text>
-<text x="390.0" y="512" text-anchor="middle" fill="#59636e">200 ms</text>
-<text x="470.0" y="512" text-anchor="middle" fill="#59636e">250 ms</text>
-<text x="550.0" y="512" text-anchor="middle" fill="#59636e">300 ms</text>
-<text x="630.0" y="512" text-anchor="middle" fill="#59636e">350 ms</text>
-<text x="710.0" y="512" text-anchor="middle" fill="#59636e">400 ms</text>
+<text x="140.0" y="512" text-anchor="middle" fill="#59636e">50 ms</text>
+<text x="210.0" y="512" text-anchor="middle" fill="#59636e">100 ms</text>
+<text x="280.0" y="512" text-anchor="middle" fill="#59636e">150 ms</text>
+<text x="350.0" y="512" text-anchor="middle" fill="#59636e">200 ms</text>
+<text x="420.0" y="512" text-anchor="middle" fill="#59636e">250 ms</text>
+<text x="490.0" y="512" text-anchor="middle" fill="#59636e">300 ms</text>
+<text x="560.0" y="512" text-anchor="middle" fill="#59636e">350 ms</text>
+<text x="630.0" y="512" text-anchor="middle" fill="#59636e">400 ms</text>
+<text x="700.0" y="512" text-anchor="middle" fill="#59636e">450 ms</text>
 <text x="400" y="536" text-anchor="middle" fill="#59636e">Time added per tool output (further left is faster)</text>
-<circle cx="498.8" cy="190.70000000000005" r="7" fill="#1a7f37"/>
-<text x="486.8" y="195.70000000000005" text-anchor="end">Granite 4.0 1B (default)</text>
-<circle cx="383.6" cy="207.10000000000002" r="7" fill="#4c8dd6"/>
-<text x="395.6" y="212.10000000000002" text-anchor="start">Qwen3 1.7B</text>
-<circle cx="314.8" cy="219.40000000000003" r="7" fill="#4c8dd6"/>
-<text x="302.8" y="224.40000000000003" text-anchor="end">Qwen3 0.6B</text>
-<circle cx="510.0" cy="235.8" r="7" fill="#4c8dd6"/>
-<text x="522.0" y="240.8" text-anchor="start">Qwen3.5 2B</text>
-<circle cx="446.0" cy="260.40000000000003" r="7" fill="#4c8dd6"/>
-<text x="434.0" y="265.40000000000003" text-anchor="end">Qwen2.5-Coder 1.5B</text>
-<circle cx="458.8" cy="268.6" r="7" fill="#4c8dd6"/>
-<text x="470.8" y="273.6" text-anchor="start">Qwen3.5 0.8B (option)</text>
-<circle cx="276.4" cy="285.0" r="7" fill="#4c8dd6"/>
-<text x="288.4" y="290.0" text-anchor="start">Qwen2.5-Coder 0.5B</text>
-<circle cx="250.8" cy="295.25" r="7" fill="#4c8dd6"/>
-<text x="238.8" y="300.25" text-anchor="end">Granite 4.0 350M</text>
-<circle cx="679.6" cy="139.45000000000005" r="7" fill="#bc4c00"/>
-<text x="667.6" y="144.45000000000005" text-anchor="end">Jev 1.14</text>
-<circle cx="345.2" cy="350.6" r="7" fill="#4c8dd6"/>
-<text x="357.2" y="355.6" text-anchor="start">SWE-Pruner</text>
-<circle cx="609.2" cy="330.1" r="7" fill="#4c8dd6"/>
-<text x="621.2" y="335.1" text-anchor="start">jina-reranker-v3</text>
-<circle cx="130.8" cy="373.15" r="7" fill="#4c8dd6"/>
-<text x="142.8" y="378.15" text-anchor="start">OpenProvence xsmall</text>
+<circle cx="445.2" cy="190.70000000000005" r="7" fill="#1a7f37"/>
+<text x="433.2" y="195.70000000000005" text-anchor="end">Granite 4.0 1B (default)</text>
+<circle cx="344.4" cy="207.10000000000002" r="7" fill="#4c8dd6"/>
+<text x="356.4" y="212.10000000000002" text-anchor="start">Qwen3 1.7B</text>
+<circle cx="284.2" cy="219.40000000000003" r="7" fill="#4c8dd6"/>
+<text x="272.2" y="224.40000000000003" text-anchor="end">Qwen3 0.6B</text>
+<circle cx="455.0" cy="235.8" r="7" fill="#4c8dd6"/>
+<text x="467.0" y="240.8" text-anchor="start">Qwen3.5 2B</text>
+<circle cx="399.0" cy="260.40000000000003" r="7" fill="#4c8dd6"/>
+<text x="387.0" y="265.40000000000003" text-anchor="end">Qwen2.5-Coder 1.5B</text>
+<circle cx="410.2" cy="268.6" r="7" fill="#4c8dd6"/>
+<text x="422.2" y="273.6" text-anchor="start">Qwen3.5 0.8B (option)</text>
+<circle cx="250.6" cy="285.0" r="7" fill="#4c8dd6"/>
+<text x="262.6" y="290.0" text-anchor="start">Qwen2.5-Coder 0.5B</text>
+<circle cx="228.2" cy="295.25" r="7" fill="#4c8dd6"/>
+<text x="216.2" y="300.25" text-anchor="end">Granite 4.0 350M</text>
+<circle cx="665.0" cy="116.90000000000003" r="7" fill="#bc4c00"/>
+<text x="653.0" y="121.90000000000003" text-anchor="end">Jev 1.16</text>
+<circle cx="603.4" cy="139.45000000000005" r="7" fill="#bc4c00"/>
+<text x="591.4" y="144.45000000000005" text-anchor="end">Jev 1.14</text>
+<circle cx="310.79999999999995" cy="350.6" r="7" fill="#4c8dd6"/>
+<text x="322.79999999999995" y="355.6" text-anchor="start">SWE-Pruner</text>
+<circle cx="541.8" cy="330.1" r="7" fill="#4c8dd6"/>
+<text x="553.8" y="335.1" text-anchor="start">jina-reranker-v3</text>
+<circle cx="123.19999999999999" cy="373.15" r="7" fill="#4c8dd6"/>
+<text x="135.2" y="378.15" text-anchor="start">OpenProvence xsmall</text>
 <circle cx="70.0" cy="490.0" r="7" fill="#8c959f"/>
 <text x="82.0" y="495.0" text-anchor="start">No Spotlight</text>
 </svg>

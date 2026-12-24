@@ -99,12 +99,18 @@ def prep():
     if not deps.exists():
         installed = OPT.work / "install"
         export(TASKS["fuel"]["fix"] + "^", installed)
-        subprocess.run(["bun", "install", "--ignore-scripts"], cwd=installed, check=True)
+        # Bun's isolated installs use absolute links, which break when the folders move below.
+        # A separate cache, because installed files are hard links into it and an agent may edit them.
+        cache = {"BUN_INSTALL_CACHE_DIR": str(OPT.work / "bun-cache")}
+        subprocess.run(["bun", "install", "--ignore-scripts", "--frozen-lockfile", "--linker=hoisted"], cwd=installed, env=os.environ | cache, check=True)
         for package in PACKAGES:
             if (installed / package / "node_modules").is_dir():
                 (deps / package).mkdir(parents=True, exist_ok=True)
                 (installed / package / "node_modules").rename(deps / package / "node_modules")
         shutil.rmtree(installed)
+        # Every run shares these packages, so no run may change them.
+        user = f"{os.environ['USERDOMAIN']}\\{os.environ['USERNAME']}"
+        subprocess.run(["icacls", str(deps), "/deny", f"{user}:(OI)(CI)(WD,AD,DC)", "/q"], capture_output=True, check=True)
     jobs = [(task, rep, arm) for rep in range(1, OPT.reps + 1) for task in TASKS for arm in ARMS]
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(prepare_workspace, jobs))
@@ -157,6 +163,11 @@ def run_one(task, rep, arm):
     row = {"task": task, "rep": rep, "arm": arm, "seconds": seconds, "timed_out": timed_out, "exit": process.returncode, "tests_pass": passed, "solved": passed and not timed_out}
     print(row, flush=True)
     return row | measure(sessions)
+
+
+def new_tokens(row):
+    """Tokens the provider had not cached. Cache reads are the same context, sent again with every call."""
+    return sum(row.get(f"tokens_{name}", 0) for name in ("input", "output", "cacheWrite"))
 
 
 def measure(sessions):
@@ -230,11 +241,11 @@ def run():
 
 def report():
     rows = json.loads((OPT.work / "results.json").read_text())
-    print("arm  runs  solved  tokens  model calls  tool output chars  median s  rankings  failed")
+    print("arm  runs  solved  new tokens  cache reads  model calls  tool output chars  median s  rankings  failed")
     for arm in ARMS:
         mine = [row for row in rows if row["arm"] == arm]
         add = lambda name: sum(row.get(name, 0) for row in mine)
-        print(arm, len(mine), add("solved"), add("tokens"), add("model_calls"), add("tool_output_chars"), statistics.median(row["seconds"] for row in mine), add("rankings"), add("rankings_failed"))
+        print(arm, len(mine), add("solved"), sum(map(new_tokens, mine)), add("tokens_cacheRead"), add("model_calls"), add("tool_output_chars"), statistics.median(row["seconds"] for row in mine), add("rankings"), add("rankings_failed"))
         if arm == "on" and add("rankings_failed") > 0.1 * add("rankings"):
             print("INVALID: more than 10% of rankings failed, so 'on' was mostly omp's unranked rules")
         if arm == "off" and add("rankings") != add("rankings_failed"):
@@ -246,7 +257,7 @@ if __name__ == "__main__":
     parser.add_argument("step", choices=["prep", "run", "report"])
     parser.add_argument("repo", type=pathlib.Path)
     parser.add_argument("work", type=pathlib.Path)
-    parser.add_argument("--model", default="opencode-go/subq-savant-1.4-free")
+    parser.add_argument("--model", default="opencode-go/deepseek-v4.1-flash")
     parser.add_argument("--thinking", default="low")
     parser.add_argument("--reps", type=int, default=2)
     parser.add_argument("--minutes", type=float, default=10)

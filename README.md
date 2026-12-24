@@ -7,18 +7,20 @@ omp can trim long tool output (files, logs, search results) down to the lines th
 ## Does it help?
 
 - **It finds the right lines.** Keeping only the top 25% of lines, the default model keeps 91% of the relevant text on average, against 37% for keyword search ([ranking tests](#ranking-quality)).
-- **Spotlight's trimming with this ranking used 25% fewer tokens than no Spotlight** in 20 omp runs per side, but one of the four bugs supplied all of that saving ([details](#tokens-and-model-calls-in-omp)).
-- **Local ranking has not been shown to save tokens beyond trimming alone.** The difference was 9%, which is within the noise ([details](#tokens-and-model-calls-in-omp)).
-- **A paid cloud ranker did better.** Jev 1.14 kept 97% of the relevant text and used 16% fewer tokens than trimming alone. It was tested only for comparison and is not an option in this plugin ([details](#compared-with-jev)).
+- **Trimming gives the model fewer new tokens, but more steps.** In 260 omp runs with DeepSeek V4.1 Flash, trimming without ranking used 22% fewer new tokens than no Spotlight, but made 24% more model calls and re-read more cached context ([details](#tokens-and-model-calls-in-omp)).
+- **This plugin's default model has not been shown to add to that.** Granite used 7% fewer new tokens than no Spotlight, which is within the noise, and made 29% more model calls, which is not.
+- **Jev, a cloud ranker, finds more of the right lines.** Jev 1.16 kept 98% of the relevant text. You can [choose it](#rank-with-a-cloud-model), but it is not private ([details](#compared-with-jev)).
 
-The main reason to use it is privacy: tool output is ranked without going to a cloud service.
+Use it for privacy if you want Spotlight: tool output is ranked without going to a cloud service.
 
 ## Privacy
 
+This describes the local models. Choosing a [cloud model](#rank-with-a-cloud-model), such as Jev, sends tool output, your task, recent commands and the agent's last message to its provider.
+
 - **Ranking stays on your machine.** Tool output, your task and the command are sent only to `127.0.0.1`, and from there to another machine only if you set one.
 - **No cloud fallback.** While local ranking is on and the local server is down, busy or slow, omp uses its own rules without ranking.
-- **Off can mean Stencil.** Turning local ranking off returns omp to Stencil's cloud if omp's own **Spotlight Experiment** setting is on. The footer always shows which one is in use: `spotlight-ranking: local`, `stencil` or `off`.
-- **Switching between local and Stencil needs an omp restart.** Changing the local model does not. omp fixes the ranking address when a session starts, so after a switch the open session ranks nothing.
+- **Off can mean Stencil.** Turning local ranking off returns omp to Stencil's cloud if omp's own **Spotlight Experiment** setting is on. The footer always shows which one is in use: `spotlight-ranking: local`, `cloud`, `stencil` or `off`.
+- **Switching between local, cloud and Stencil needs an omp restart.** Changing from one local model to another does not. omp fixes the ranking address when a session starts, so after a switch the open session ranks nothing.
 - **Nothing is logged except sizes.** The server log holds line counts, token counts and timings, not content.
 
 What this does not cover:
@@ -87,6 +89,20 @@ Take Granite unless GPU memory is tight: it finds more of the relevant lines. Th
 
 All sessions share one server. It starts when needed and exits after 30 minutes without a request.
 
+### Rank with a cloud model
+
+System One models, such as Jev, answer typed questions instead of writing text. They need no GPU, but they are not private.
+
+1. Sign in to a provider that offers one, such as OpenCode Go, in omp with `/login`.
+2. Choose the model in `/settings` → **Tools** → **Local Spotlight Ranking: Model**, or run for example `/local-spotlight-ranking opencode-go/jev-1.16`. Then run `/local-spotlight-ranking on`.
+3. Restart omp.
+
+The list is not fixed: it shows every model omp finds at the providers you are signed in to that takes a System One request, such as `opencode-go/jev-1.13-free` or the decision models on OpenRouter. `omp models --kind judge` lists them too, along with a few that use other request formats and are not offered here. Only Jev 1.16 and 1.14 were [measured](#compared-with-jev). Others may rank badly, or refuse 300 questions in one request.
+
+The free Jev has a small usage limit: about 500,000 tokens, or 50 rankings of 300 lines, used it up in testing, and it was still blocked three hours later. While blocked, omp trims without ranking.
+
+The plugin runs a small server on `127.0.0.1:8792` that passes requests on to the provider. Local models use a different port, so sessions set to a local model never reach it. All sessions using a cloud model share this server and the model chosen last. When the provider is slow or fails, omp uses its own rules without ranking. The preferred server setting does not apply. The first start still installs the plugin's Python packages, but downloads no model.
+
 ### Use a faster machine on your network
 
 On that machine, clone this repository and run:
@@ -138,7 +154,7 @@ Reproduce with `uv run calibrate.py`. This also rewrites `heads-granite-4.0-1b.j
 
 ### All models tested
 
-The plugin offers two of these: Granite 4.0 1B (the default) and Qwen3.5 0.8B. The rest were only tested. Jev 1.14 is a paid cloud service, used only for comparison and not an option in the plugin.
+The plugin offers two of these: Granite 4.0 1B (the default) and Qwen3.5 0.8B. Cloud models such as Jev come from [your providers](#rank-with-a-cloud-model). The rest were only tested.
 
 In all three charts, no Spotlight is the zero point: it loses no text, adds no time and cuts nothing.
 
@@ -150,20 +166,21 @@ In all three charts, no Spotlight is the zero point: it loses no text, adds no t
 
 The time is for ranking only, not a whole omp task. The last chart shows how much tool output each model could cut on the test samples, not [tokens saved in omp](#tokens-and-model-calls-in-omp). Granite 4.0 1B, Qwen3 1.7B and Qwen3 0.6B are too close to separate: resampling the tests gives 66–80%, 61–75% and 55–75%.
 
-| Model | Find a function | Find one line | Find the error in a log | Median time | Peak GPU memory | Ranking cost |
-|---|---|---|---|---|---|---|
-| [Jev 1.14](bench/results/model-jev-1.14.json) | 95% | 95% | 100% | 381 ms | none | [Paid](#what-ranking-costs) |
-| [Granite 4.0 1B (default)](bench/results/model-granite-1B.json) | 81% | 93% | 100% | 268 ms | 3.4 GB | Free |
-| [Qwen3 1.7B](bench/results/model-1.7B.json) | 75% | 95% | 100% | 196 ms | 3.6 GB | Free |
-| [Qwen3 0.6B](bench/results/model-0.6B.json) | 76% | 90% | 100% | 153 ms | 1.7 GB | Free |
-| [Qwen3.5 2B](bench/results/model-3.5-2B.json) | 79% | 82% | 100% | 275 ms | 3.7 GB | Free |
-| [Qwen2.5-Coder 1.5B](bench/results/model-coder-1.5B.json) | 76% | 84% | 95% | 235 ms | 3.1 GB | Free |
-| [Qwen3.5 0.8B (option)](bench/results/model-3.5-0.8B.json) | 68% | 79% | 100% | 243 ms | 2.0 GB | Free |
-| [Qwen2.5-Coder 0.5B](bench/results/model-coder-0.5B.json) | 62% | 85% | 100% | 129 ms | 1.1 GB | Free |
-| [Granite 4.0 350M](bench/results/model-granite-350M.json) | 71% | 75% | 91% | 113 ms | 0.9 GB | Free |
-| [SWE-Pruner](bench/results/model-swe-pruner.json) | 92% | 66% | 73% | 172 ms | 5.3 GB | Free |
-| [jina-reranker-v3](bench/results/model-jina-v3.json) | 61% | 75% | 79% | 337 ms | 1.5 GB | Free |
-| [OpenProvence xsmall](bench/results/model-open-provence.json) | 83% | 74% | 43% | 38 ms | 2.4 GB | Free |
+| Model | Find a function | Find one line | Find the error in a log | Median time | Peak GPU memory |
+|---|---|---|---|---|---|
+| [Jev 1.16](bench/results/model-jev-1.16.json) | 95% | 98% | 100% | 425 ms | none |
+| [Jev 1.14](bench/results/model-jev-1.14.json) | 95% | 95% | 100% | 381 ms | none |
+| [Granite 4.0 1B (default)](bench/results/model-granite-1B.json) | 81% | 93% | 100% | 268 ms | 3.4 GB |
+| [Qwen3 1.7B](bench/results/model-1.7B.json) | 75% | 95% | 100% | 196 ms | 3.6 GB |
+| [Qwen3 0.6B](bench/results/model-0.6B.json) | 76% | 90% | 100% | 153 ms | 1.7 GB |
+| [Qwen3.5 2B](bench/results/model-3.5-2B.json) | 79% | 82% | 100% | 275 ms | 3.7 GB |
+| [Qwen2.5-Coder 1.5B](bench/results/model-coder-1.5B.json) | 76% | 84% | 95% | 235 ms | 3.1 GB |
+| [Qwen3.5 0.8B (option)](bench/results/model-3.5-0.8B.json) | 68% | 79% | 100% | 243 ms | 2.0 GB |
+| [Qwen2.5-Coder 0.5B](bench/results/model-coder-0.5B.json) | 62% | 85% | 100% | 129 ms | 1.1 GB |
+| [Granite 4.0 350M](bench/results/model-granite-350M.json) | 71% | 75% | 91% | 113 ms | 0.9 GB |
+| [SWE-Pruner](bench/results/model-swe-pruner.json) | 92% | 66% | 73% | 172 ms | 5.3 GB |
+| [jina-reranker-v3](bench/results/model-jina-v3.json) | 61% | 75% | 79% | 337 ms | 1.5 GB |
+| [OpenProvence xsmall](bench/results/model-open-provence.json) | 83% | 74% | 43% | 38 ms | 2.4 GB |
 
 Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps more of the functions (29 samples better, 13 worse, 18 the same), ties on single lines and takes about a third longer. Overall the two are close.
 
@@ -173,7 +190,7 @@ Against Qwen3 1.7B, which the plugin used up to v0.3.2, Granite 4.0 1B keeps mor
 
 ### Compared with other local rerankers
 
-[SWE-Pruner](https://huggingface.co/ayanami-kitasan/code-pruner), [OpenProvence xsmall](https://huggingface.co/hotchpotch/open-provence-reranker-xsmall-v1) and [jina-reranker-v3](https://huggingface.co/jinaai/jina-reranker-v3) are published models made for ranking or trimming text. Inside omp, [none of them did better than Granite](#tokens-and-model-calls-in-omp). In the ranking test, on the same 161 samples:
+[SWE-Pruner](https://huggingface.co/ayanami-kitasan/code-pruner), [OpenProvence xsmall](https://huggingface.co/hotchpotch/open-provence-reranker-xsmall-v1) and [jina-reranker-v3](https://huggingface.co/jinaai/jina-reranker-v3) are published models made for ranking or trimming text. Inside omp, [none of them was clearly better than Granite](#tokens-and-model-calls-in-omp). In the ranking test, on the same 161 samples:
 
 | | Granite 4.0 1B (default) | SWE-Pruner | jina-reranker-v3 | OpenProvence xsmall |
 |---|---|---|---|---|
@@ -192,83 +209,78 @@ They need their own packages, so reproduce with `uv run --script eval_rerankers.
 
 ### Compared with Jev
 
-[Jev](https://docs.typesafe.ai/) is a paid cloud model from TypeSafe that answers typed questions about a text. It was asked whether each line is one of the most important for the goal, all lines in one request, through OpenCode Go. Tool output leaves your machine when it is used this way, so the plugin does not offer it.
+[Jev](https://docs.typesafe.ai/) is a cloud model from TypeSafe that answers typed questions about a text. It was asked whether each line is one of the most important for the goal, all lines in one request, through OpenCode Go. Tool output leaves your machine when it is used this way, so the plugin uses it only if you [choose it](#rank-with-a-cloud-model).
 
 On the same 161 samples:
 
-| | Jev 1.14 | Granite 4.0 1B (default) |
-|---|---|---|
-| Relevant text kept in the top 25% of lines | **97%** | 91% |
-| Text that can be cut while 90% of the relevant lines survive | **85.5%** | 73% |
-| Median time | 381 ms | **268 ms** |
-| Slowest | 3,378 ms | **475 ms** |
+| | Jev 1.16 | Jev 1.14 | Granite 4.0 1B (default) |
+|---|---|---|---|
+| Relevant text kept in the top 25% of lines | **98%** | 97% | 91% |
+| Text that can be cut while 90% of the relevant lines survive | **91%** | 85.5% | 73% |
+| Median time | 425 ms | 381 ms | **268 ms** |
+| Slowest | 1,903 ms | 3,378 ms | **475 ms** |
 
-The difference is in finding functions (95% against 81%). Jev's times include the network. Reproduce with `uv run eval_jev.py jev-1.14`, which reuses the [saved answers](bench/results/jev-1.14.json).
+The main difference from Granite is in finding functions (95% against 81%). Jev's times include the network. Reproduce with `uv run eval_jev.py jev-1.16`, which reuses the saved answers ([1.16](bench/results/jev-1.16.json), [1.14](bench/results/jev-1.14.json)). The script takes any System One model OpenCode offers.
 
-### What ranking costs
-
-| | 161-sample test | 20 omp runs (66 rankings) | Per 1,000 outputs, test | Per 1,000 outputs, omp |
-|---|---|---|---|---|
-| Jev 1.14, OpenCode Go allowance used | $0.39 | $0.11 | $2.45 | $1.58 |
-| Jev 1.14, list price | $0.07 | $0.02 | $0.41 | $0.26 |
-| Granite 4.0 1B, the other Granite and Qwen models, SWE-Pruner, OpenProvence and jina-reranker-v3 | Free | Free | Free | Free |
-
-The list price is $0.042 per million input tokens, and the test used 1.56 million. OpenCode Go took six times the list price from the allowance. Tokens were not saved for the omp runs, so their list price is the recorded allowance divided by six. The omp totals include three warm-up requests; the cost per 1,000 does not.
-
-The coding model in the omp runs, `subq-savant-1.4-free`, was free, so the tokens saved there did not save any money in these tests.
+Jev 1.13 Free is not scored: its usage limit stopped the test after 38 of the 161 samples.
 
 ### Tokens and model calls in omp
 
-Does Spotlight make omp use fewer tokens or model calls? The baseline is Spotlight fully off: no trimming and no ranking. "Trimming, no ranking" means omp picks the lines by its own rules. The other rows trim with a model choosing the lines. Each row is 20 runs: 4 bugs, 5 times each. Nothing goes to Stencil Cloud. In the Jev row, tool output goes to OpenCode for ranking.
+Does Spotlight make omp use fewer tokens or model calls? It sends fewer new tokens, but makes more calls. The baseline is Spotlight fully off: no trimming and no ranking. "Trimming, no ranking" means omp picks the lines by its own rules. The other rows trim with a model choosing the lines. Each row is 20 runs: 4 bugs, 5 times each. Nothing goes to Stencil Cloud. In the Jev rows, tool output goes to OpenCode for ranking.
 
-![Change in total tokens for each setup against no Spotlight, with likely ranges](bench/charts/tokens-vs-no-spotlight.svg)
+New tokens are input the provider had not cached, plus output. Cache re-reads are the rest of the conversation, which every model call sends again. They are 86% to 92% of all tokens, so a plain total mostly shows the number of calls and the length of the conversation.
+
+![Change in new tokens for each setup against no Spotlight, with likely ranges](bench/charts/new-tokens-vs-no-spotlight.svg)
+
+![Change in cache re-reads for each setup against no Spotlight, with likely ranges](bench/charts/cache-reads-vs-no-spotlight.svg)
 
 ![Change in model calls for each setup against no Spotlight, with likely ranges](bench/charts/calls-vs-no-spotlight.svg)
 
-| | Total tokens | Change | Likely range | Model calls | Change | Likely range | Bugs fixed |
+| | New tokens | Change (likely range) | Cache re-reads | Change (likely range) | Model calls | Change (likely range) | Bugs fixed |
 |---|---|---|---|---|---|---|---|
-| No Spotlight | 6.40 M |  |  | 371 |  |  | 18 of 20 |
-| Jev 1.14 | 4.42 M | −31% | −41% to −17% | 319 | −14% | −23% to −1% | 20 of 20 |
-| Qwen3.5 0.8B (option) | 4.55 M | −29% | −40% to −15% | 327 | −12% | −21% to +1% | 19 of 20 |
-| Granite 4.0 1B (default) | 4.78 M | −25% | −36% to −10% | 323 | −13% | −23% to 0% | 20 of 20 |
-| Qwen2.5-Coder 0.5B | 5.11 M | −20% | −35% to 0% | 340 | −8% | −20% to +7% | 20 of 20 |
-| Qwen3 0.6B | 5.14 M | −20% | −31% to −3% | 356 | −4% | −16% to +11% | 20 of 20 |
-| Qwen3 1.7B | 5.14 M | −20% | −33% to −1% | 346 | −7% | −18% to +8% | 20 of 20 |
-| jina-reranker-v3 | 5.17 M | −19% | −29% to −5% | 348 | −6% | −16% to +7% | 20 of 20 |
-| Trimming, no ranking | 5.27 M | −18% | −30% to 0% | 354 | −5% | −16% to +11% | 20 of 20 |
-| Qwen3.5 2B | 5.43 M | −15% | −30% to +4% | 369 | −1% | −14% to +16% | 20 of 20 |
-| SWE-Pruner | 6.02 M | −6% | −21% to +14% | 382 | +3% | −10% to +19% | 20 of 20 |
+| No Spotlight | 506 k |  | 3.00 M |  | 221 |  | 20 of 20 |
+| Jev 1.14 | 333 k | −34% (−46% to −21%) | 3.26 M | +9% (−10% to +30%) | 261 | +18% (+4% to +34%) | 20 of 20 |
+| Qwen3 1.7B | 333 k | −34% (−45% to −21%) | 3.38 M | +13% (−6% to +37%) | 262 | +19% (+4% to +35%) | 20 of 20 |
+| jina-reranker-v3 | 361 k | −29% (−41% to −14%) | 3.21 M | +7% (−9% to +26%) | 254 | +15% (+3% to +28%) | 20 of 20 |
+| Qwen3.5 2B | 366 k | −28% (−39% to −14%) | 3.54 M | +18% (−2% to +42%) | 276 | +25% (+9% to +43%) | 20 of 20 |
+| Qwen3 0.6B | 381 k | −25% (−37% to −10%) | 3.51 M | +17% (0% to +37%) | 278 | +26% (+13% to +40%) | 20 of 20 |
+| SWE-Pruner | 389 k | −23% (−36% to −7%) | 4.20 M | +40% (+14% to +71%) | 295 | +33% (+16% to +53%) | 20 of 20 |
+| Qwen2.5-Coder 0.5B | 390 k | −23% (−35% to −8%) | 3.84 M | +28% (+10% to +50%) | 280 | +27% (+14% to +41%) | 20 of 20 |
+| Trimming, no ranking | 396 k | −22% (−35% to −7%) | 3.71 M | +24% (+2% to +49%) | 275 | +24% (+9% to +41%) | 20 of 20 |
+| Qwen3.5 0.8B (option) | 433 k | −14% (−34% to +10%) | 3.71 M | +24% (+1% to +52%) | 284 | +29% (+12% to +46%) | 20 of 20 |
+| Jev 1.16 | 449 k | −11% (−31% to +13%) | 3.06 M | +2% (−18% to +25%) | 254 | +15% (0% to +32%) | 20 of 20 |
+| Granite 4.0 1B (default) | 471 k | −7% (−30% to +22%) | 3.41 M | +14% (−7% to +37%) | 284 | +29% (+14% to +45%) | 20 of 20 |
+| OpenProvence xsmall | 481 k | −5% (−26% to +20%) | 3.43 M | +14% (−8% to +39%) | 267 | +21% (+6% to +36%) | 20 of 20 |
 
 Likely ranges are 95%, from resampling the runs of each bug.
 
-**Over all four bugs, trimming gives most of the saving.** It cut tokens by 18% without any ranking.
+**Every setup used fewer new tokens than no Spotlight,** by 5% to 34%. For eight of the twelve the likely range is below zero. For Granite 4.0 1B, Jev 1.16, Qwen3.5 0.8B and OpenProvence it is not. A provider sometimes misses its cache and counts old context as new, which adds noise. Three of the 20 Granite runs supply 38% of its uncached input, probably for this reason.
 
-**One bug supplies all of it.** Without Spotlight, four of the five lap glitch runs used 592 k to 733 k tokens, against 245 k to 343 k with trimming. Without that bug, trimming alone changes tokens by +13% (likely range −7% to +35%) and trimming with Granite by −3% (−17% to +14%). So Spotlight can prevent a very expensive run, but these tests do not show a saving on typical ones. The no-Spotlight runs were also made last, on their own, so changes in the cloud model's behaviour could affect them.
+**Part of the trimming result rests on one bug.** Without the fuel bug, trimming alone used 10% fewer new tokens (−24% to +6%), which is within the noise. Qwen3 1.7B, Jev 1.14 and the others with a clear saving keep it whichever single bug is left out.
 
-**Local ranking has not been shown to save tokens beyond trimming alone.** Against trimming without ranking, Granite 4.0 1B used 9% fewer tokens (likely range −21% to +5%) and Qwen3.5 0.8B 14% fewer (−26% to +1%). Every local model's range includes zero, for tokens and for calls. Better ranking did not mean fewer calls either: Qwen3.5 0.8B ranks worse than Qwen3 1.7B on the test samples, yet made fewer.
+**No setup re-read less.** Cache re-reads rose by 2% to 40%, clearly so for trimming without ranking, Qwen3.5 0.8B, Qwen2.5-Coder 0.5B and SWE-Pruner. Counting new tokens and re-reads together, no setup used fewer than no Spotlight.
 
-**The published rerankers did not help.** Against trimming alone, SWE-Pruner used 14% more tokens (likely range −3% to +34%) and jina-reranker-v3 2% fewer (−13% to +12%). Against Granite, SWE-Pruner used 26% more (+8% to +46%) and jina-reranker-v3 8% more (−3% to +21%).
+**Every setup made more model calls,** by 15% to 33%, and for all but Jev 1.16 the likely range is above zero. Trimming did its job: the agent received 20% to 36% less tool output. But it then took more steps, probably to fetch lines that had been cut.
 
-**OpenProvence is incomplete.** OpenCode retired the coding model during its runs, which spoiled 6 of the 20. The 14 good runs fixed every bug, with 9% more tokens per bug than trimming alone (−12% to +33%). It is not in the table or charts. [Its good runs](bench/results/omp-runs-open-provence-incomplete.json) are saved.
+**No ranker clearly beats trimming alone.** Against trimming without ranking, Jev 1.14 and Qwen3 1.7B each used 16% fewer new tokens (likely ranges −29% to −1% and −28% to 0%). With eleven rankers tested, results that close to zero could be luck. Granite 4.0 1B used 19% more (−9% to +53%) and Jev 1.16 13% more (−10% to +42%), both within the noise.
 
-**Jev is the only ranker with a clear saving over trimming alone.** It used 16% fewer tokens (likely range −28% to −2%), and 18% fewer without the lap glitch bug (−30% to −3%). Its 10% fewer calls are within the noise (−19% to +1%). Against Granite, its 7.5% fewer tokens are too (−20% to +7%), so these runs do not show that Jev beats Granite in omp. With nine rankers tested, one clear result could also be luck. One of its 66 rankings took 7.5 seconds, past omp's 5-second limit, and that output was trimmed without ranking.
+**The result depends on the coding model.** In [earlier runs](bench/results/omp-runs-savant.json) of the same four bugs with `subq-savant-1.4-free`, every setup used 18% to 37% fewer new tokens, and most also re-read less and made fewer calls. With Granite, new tokens fell by 19% (−33% to −2%) and re-reads by 26% (−37% to −10%). One bug, the lap glitch, supplied all of the drop in re-reads and about half of the drop in new tokens for Granite, because runs without Spotlight sometimes became very long there. DeepSeek V4.1 Flash had no such runs, so measure it with your own model.
 
-**Runs vary a lot.** The same bug and setup can take more than twice as many tokens from one run to the next, because the coding model does not take the same steps each time. In two earlier batches of 8 runs with trimming and no ranking, totals were [2.37 M](bench/results/2026-12-23-ranking-only.json) and [1.71 M](bench/results/2026-12-23-no-ranking-repeat.json) tokens.
-
-"Trimming, no ranking" and Granite ran side by side; the other models ran afterwards, one at a time. Qwen2.5-Coder 1.5B and Granite 4.0 350M were not run in omp. [Raw numbers](bench/results/omp-runs.json).
+Each round ran every setup once before the next round, so changes in the cloud model over the day affect them alike. Four batches were run again at the end, because ranking was too slow when they were due. Of 975 rankings, 5 failed, and those outputs were trimmed without ranking. Qwen2.5-Coder 1.5B and Granite 4.0 350M were not run in omp. [Raw numbers](bench/results/omp-runs.json).
 
 ### How the omp runs were made
 
 - **Tasks:** four real bug fixes from [RaceIQ](https://github.com/SpeedHQ/RaceIQ), listed in [`bench/tasks.json`](bench/tasks.json). The agent gets the bug description and the code from just before the fix, without git history.
-- **Scoring:** the tests from the original fix are added after the agent stops. They fail before the real fix and pass after it. "Bugs fixed" counts runs whose fix passes, even when omp was stopped at the 4-minute limit (10 runs were, 9 of them already fixed).
+- **Scoring:** the tests from the original fix are added after the agent stops. They fail before the real fix and pass after it. "Bugs fixed" counts runs whose fix passes, even when omp was stopped at the 4-minute limit (one run was, already fixed).
 - **Load:** four omp runs at a time.
-- **Model:** `subq-savant-1.4-free` at low effort, with the same prompt and tools on both sides and no personal rules or skills. The model is a cloud model; only the ranking is local, except in the Jev row.
-- **The model is gone:** OpenCode retired it on 23 December 2026, so these runs cannot be repeated exactly. Use `--model` to pick another, and compare only runs made with the same one.
+- **Model:** DeepSeek V4.1 Flash through OpenCode Go (`opencode-go/deepseek-v4.1-flash`) at low effort, with the same prompt and tools on both sides and no personal rules or skills. The model is a cloud model; only the ranking is local, except in the Jev rows. Use `--model` to pick another, and compare only runs made with the same one.
+- **Packages:** all runs share one set of installed packages, which is write-protected and separate from Bun's cache, so no run can change them.
+- **Counting:** each model reply is counted once, with the token numbers the provider reports for it. Input excludes cached tokens, so nothing is counted twice within a reply.
 - **Other extensions:** none.
 - **Settings:** omp normally skips ranking on a random share of outputs. Both shares are set to 0.
 - **Validity checks:** the script refuses to start when ranking is slow, and marks a run invalid when more than 10% of rankings fail or a "no ranking" run (called "off" in the script) gets one.
 
-The script covers the no-ranking and Granite rows. Jev and the published rerankers used small adapters in front of the same script, which are not included. The rerankers got only the goal, not the task and earlier commands that Granite and Jev also get. For Jev, the [ranking times and costs](bench/results/jev-1.14-omp-rankings.json) are saved. Run the script on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
+The script covers the no-ranking and Granite rows. The other rows used the same script with a different ranking server behind it; that wrapper is not included. The published rerankers got only the goal, not the task and earlier commands that the other models also get. Run the script on Windows with a clone of RaceIQ and [Bun](https://bun.sh):
 
 ```sh
 uv run bench/onoff.py prep path/to/RaceIQ path/to/workdir --reps 5

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 574" width="760" height="574" role="img" aria-label="Change in new tokens against no Spotlight" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="574" rx="8" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" font-weight="600">Change in new tokens against no Spotlight</text>
+<text x="20" y="53" font-size="13" fill="#59636e">omp totals over 20 runs each. Thin lines are the likely range. Left is better.</text>
+<path d="M263.0 70V540" stroke="#d1d9e0"/>
+<text x="263.0" y="561" text-anchor="middle" fill="#59636e">-40%</text>
+<path d="M359.0 70V540" stroke="#d1d9e0"/>
+<text x="359.0" y="561" text-anchor="middle" fill="#59636e">-20%</text>
+<path d="M455.0 70V540" stroke="#d1d9e0"/>
+<text x="455.0" y="561" text-anchor="middle" fill="#59636e">no Spotlight</text>
+<path d="M551.0 70V540" stroke="#d1d9e0"/>
+<text x="551.0" y="561" text-anchor="middle" fill="#59636e">+20%</text>
+<path d="M647.0 70V540" stroke="#d1d9e0"/>
+<text x="647.0" y="561" text-anchor="middle" fill="#59636e">+40%</text>
+<text x="195" y="94" text-anchor="end">Jev 1.14</text>
+<rect x="290.7" y="76" width="164.3" height="26" fill="#bc4c00"/>
+<path d="M233.8 89H355.1M233.8 84v10M355.1 84v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="94" text-anchor="end" font-weight="600">-34%</text>
+<text x="195" y="132" text-anchor="end">Qwen3 1.7B</text>
+<rect x="291.0" y="114" width="164.0" height="26" fill="#4c8dd6"/>
+<path d="M237.8 127H355.6M237.8 122v10M355.6 122v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="132" text-anchor="end" font-weight="600">-34%</text>
+<text x="195" y="170" text-anchor="end">jina-reranker-v3</text>
+<rect x="317.4" y="152" width="137.6" height="26" fill="#4c8dd6"/>
+<path d="M257.5 165H388.5M257.5 160v10M388.5 160v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="170" text-anchor="end" font-weight="600">-29%</text>
+<text x="195" y="208" text-anchor="end">Qwen3.5 2B</text>
+<rect x="322.0" y="190" width="133.0" height="26" fill="#4c8dd6"/>
+<path d="M265.8 203H389.6M265.8 198v10M389.6 198v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="208" text-anchor="end" font-weight="600">-28%</text>
+<text x="195" y="246" text-anchor="end">Qwen3 0.6B</text>
+<rect x="336.7" y="228" width="118.3" height="26" fill="#4c8dd6"/>
+<path d="M276.8 241H406.8M276.8 236v10M406.8 236v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="246" text-anchor="end" font-weight="600">-25%</text>
+<text x="195" y="284" text-anchor="end">SWE-Pruner</text>
+<rect x="343.8" y="266" width="111.2" height="26" fill="#4c8dd6"/>
+<path d="M282.4 279H419.5M282.4 274v10M419.5 274v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="284" text-anchor="end" font-weight="600">-23%</text>
+<text x="195" y="322" text-anchor="end">Qwen2.5-Coder 0.5B</text>
+<rect x="344.6" y="304" width="110.4" height="26" fill="#4c8dd6"/>
+<path d="M285.3 317H415.1M285.3 312v10M415.1 312v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="322" text-anchor="end" font-weight="600">-23%</text>
+<text x="195" y="360" text-anchor="end">Trimming, no ranking</text>
+<rect x="350.7" y="342" width="104.3" height="26" fill="#8c959f"/>
+<path d="M288.2 355H420.9M288.2 350v10M420.9 350v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="360" text-anchor="end" font-weight="600">-22%</text>
+<text x="195" y="398" text-anchor="end">Qwen3.5 0.8B (option)</text>
+<rect x="385.9" y="380" width="69.1" height="26" fill="#4c8dd6"/>
+<path d="M293.4 393H504.7M293.4 388v10M504.7 388v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="398" text-anchor="end" font-weight="600">-14%</text>
+<text x="195" y="436" text-anchor="end">Jev 1.16</text>
+<rect x="401.2" y="418" width="53.8" height="26" fill="#bc4c00"/>
+<path d="M305.7 431H517.3M305.7 426v10M517.3 426v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="436" text-anchor="end" font-weight="600">-11%</text>
+<text x="195" y="474" text-anchor="end">Granite 4.0 1B (default)</text>
+<rect x="421.8" y="456" width="33.2" height="26" fill="#1a7f37"/>
+<path d="M310.8 469H560.5M310.8 464v10M560.5 464v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="474" text-anchor="end" font-weight="600">-7%</text>
+<text x="195" y="512" text-anchor="end">OpenProvence xsmall</text>
+<rect x="430.7" y="494" width="24.3" height="26" fill="#4c8dd6"/>
+<path d="M332.1 507H552.7M332.1 502v10M552.7 502v10" stroke="#1f2328" stroke-width="1.5" stroke-opacity="0.55" fill="none"/>
+<text x="742" y="512" text-anchor="end" font-weight="600">-5%</text>
+<path d="M455.0 70V540" stroke="#1f2328" stroke-width="2"/>
+</svg>

@@ -4,9 +4,12 @@ usage: charts.py
 """
 
 import json
+import math
 import pathlib
 import random
 import statistics
+
+from onoff import new_tokens
 
 HERE = pathlib.Path(__file__).parent
 RESULTS = HERE / "results"
@@ -20,12 +23,14 @@ MODELS = {
     "3.5-0.8B": "Qwen3.5 0.8B (option)",
     "coder-0.5B": "Qwen2.5-Coder 0.5B",
     "granite-350M": "Granite 4.0 350M",
+    "jev-1.16": "Jev 1.16",
     "jev-1.14": "Jev 1.14",
     "swe-pruner": "SWE-Pruner",
     "jina-v3": "jina-reranker-v3",
     "open-provence": "OpenProvence xsmall",
 }
-RERANKERS = ("jev-1.14", "swe-pruner", "jina-v3", "open-provence")
+JEV = ("jev-1.16", "jev-1.14")
+RERANKERS = (*JEV, "swe-pruner", "jina-v3", "open-provence")
 USED, OTHER, NO_MODEL, CLOUD = "#1a7f37", "#4c8dd6", "#8c959f", "#bc4c00"
 LEFT, BAR_SPACE, ROW = 210, 460, 32
 
@@ -50,7 +55,7 @@ def bars(name, title, note, rows, top):
 
 def scatter(name, title, note, points):
     """points: (label, milliseconds, percent saved, colour, side the label goes on)"""
-    x = lambda ms: 70 + ms * 1.6
+    x = lambda ms: 70 + ms * 1.4
     y = lambda saved: 490 - saved * 4.1
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 550" width="760" height="550" role="img" aria-label="{title}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">',
@@ -60,7 +65,7 @@ def scatter(name, title, note, points):
     ]
     for saved in range(0, 101, 20):
         out.append(f'<path d="M70 {y(saved)}H730" stroke="#d1d9e0"/><text x="60" y="{y(saved) + 5}" text-anchor="end" fill="#59636e">{saved}%</text>')
-    for ms in range(0, 401, 50):
+    for ms in range(0, 451, 50):
         out.append(f'<text x="{x(ms)}" y="512" text-anchor="middle" fill="#59636e">{ms} ms</text>')
     out.append('<text x="400" y="536" text-anchor="middle" fill="#59636e">Time added per tool output (further left is faster)</text>')
     for label, ms, saved, colour, side in points:
@@ -86,7 +91,7 @@ def change(runs, arm, field, base="no-spotlight"):
 def changes(name, title, note, rows):
     """rows: (label, (percent change, low, high), colour)"""
     height = 118 + 38 * len(rows)
-    edge = 30 if min(low for _, (_, low, _), _ in rows) > -30 else 40
+    edge = 10 * math.ceil(max(abs(end) for _, (_, low, high), _ in rows for end in (low, high)) / 10)
     scale = 240 / edge
     x = lambda percent: 455 + percent * scale
     out = [
@@ -95,7 +100,7 @@ def changes(name, title, note, rows):
         f'<text x="20" y="32" font-size="17" font-weight="600">{title}</text>',
         f'<text x="20" y="53" font-size="13" fill="#59636e">{note}</text>',
     ]
-    for percent in range(-edge, edge + 1, 10):
+    for percent in sorted({*range(0, edge + 1, 20), *range(0, -edge - 1, -20)}):
         out.append(f'<path d="M{x(percent)} 70V{height - 34}" stroke="#d1d9e0"/>')
         out.append(f'<text x="{x(percent)}" y="{height - 13}" text-anchor="middle" fill="#59636e">{f"{percent:+d}%" if percent else "no Spotlight"}</text>')
     for i, (label, (value, low, high), fill) in enumerate(rows):
@@ -118,7 +123,7 @@ def kept(facts, method):
 
 def main():
     facts = {key: load(f"model-{key}") for key in MODELS}
-    colour = lambda key: USED if key == "granite-1B" else CLOUD if key == "jev-1.14" else OTHER
+    colour = lambda key: USED if key == "granite-1B" else CLOUD if key in JEV else OTHER
 
     quality = [(MODELS[key], kept(facts[key], "scores" if key in RERANKERS else "attention"), colour(key)) for key in MODELS]
     quality += [("Keyword search", kept(facts["1.7B"], "bm25"), NO_MODEL), ("Start and end", kept(facts["1.7B"], "head+tail"), NO_MODEL)]
@@ -128,14 +133,14 @@ def main():
     speed = sorted(MODELS, key=lambda key: facts[key]["median_ms"])
     bars("speed-vs-no-spotlight", "Time added per tool output against no Spotlight", "No Spotlight adds 0 ms. Median, about 300 lines. RTX 3080 Ti, except Jev (includes the network). Shorter is better.", [(MODELS[key], facts[key]["median_ms"], f"+{facts[key]['median_ms']} ms", colour(key)) for key in speed], 440)
 
-    points = [(MODELS[key], facts[key]["median_ms"], facts[key]["text_saved_at_90"], colour(key), "left" if key in ("granite-1B", "granite-350M", "0.6B", "coder-1.5B", "jev-1.14") else "right") for key in MODELS]
+    points = [(MODELS[key], facts[key]["median_ms"], facts[key]["text_saved_at_90"], colour(key), "left" if key in ("granite-1B", "granite-350M", "0.6B", "coder-1.5B", *JEV) else "right") for key in MODELS]
     points.append(("No Spotlight", 0, 0, NO_MODEL, "right"))
     scatter("speed-saving-vs-no-spotlight", "Text cut and time added against no Spotlight", "Tool output that can be cut while 90% of the relevant lines survive. Top left is best.", points)
 
-    runs = load("omp-runs")
+    runs = [row | {"tokens_new": new_tokens(row)} for row in load("omp-runs")]
     names = MODELS | {"none": "Trimming, no ranking"}
     arms = {row["arm"] for row in runs} - {"no-spotlight"}
-    for name, field, title in (("tokens-vs-no-spotlight", "tokens", "Change in total tokens"), ("calls-vs-no-spotlight", "model_calls", "Change in model calls")):
+    for name, field, title in (("new-tokens-vs-no-spotlight", "tokens_new", "Change in new tokens"), ("cache-reads-vs-no-spotlight", "tokens_cacheRead", "Change in cache re-reads"), ("calls-vs-no-spotlight", "model_calls", "Change in model calls")):
         rows = sorted(((names[key], change(runs, key, field), NO_MODEL if key == "none" else colour(key)) for key in arms), key=lambda row: row[1])
         changes(name, f"{title} against no Spotlight", "omp totals over 20 runs each. Thin lines are the likely range. Left is better.", rows)
 

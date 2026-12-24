@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 468" width="760" height="468" role="img" aria-label="Time added per tool output against no Spotlight" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
-<rect width="760" height="468" rx="8" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" role="img" aria-label="Time added per tool output against no Spotlight" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328">
+<rect width="760" height="500" rx="8" fill="#ffffff"/>
 <text x="20" y="32" font-size="17" font-weight="600">Time added per tool output against no Spotlight</text>
 <text x="20" y="53" font-size="13" fill="#59636e">No Spotlight adds 0 ms. Median, about 300 lines. RTX 3080 Ti, except Jev (includes the network). Shorter is better.</text>
 <text x="200" y="87" text-anchor="end">OpenProvence xsmall</text>
@@ -38,4 +38,7 @@
 <text x="200" y="439" text-anchor="end">Jev 1.14</text>
 <rect x="210" y="422" width="398.3" height="24" rx="3" fill="#bc4c00"/>
 <text x="616.3" y="439">+381 ms</text>
+<text x="200" y="471" text-anchor="end">Jev 1.16</text>
+<rect x="210" y="454" width="444.3" height="24" rx="3" fill="#bc4c00"/>
+<text x="662.3" y="471">+425 ms</text>
 </svg>

@@ -21,7 +21,5 @@
  },
  "median_ms": 381,
  "max_ms": 3378,
- "input_tokens": 1564541,
- "list_price_usd": 0.0657,
- "go_allowance_usd": 0.3943
+ "input_tokens": 1564541
 }
